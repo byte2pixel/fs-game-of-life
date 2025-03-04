@@ -7,6 +7,7 @@ class MainWindow: public wxFrame
 public:
     MainWindow();
     ~MainWindow();
+    // TODO:  should really follow rule of 5
 private:
     DrawingPanel* _drawingPanel = nullptr;
     void OnSizeChanged(wxSizeEvent &event);
