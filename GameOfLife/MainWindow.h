@@ -9,4 +9,5 @@ public:
     ~MainWindow();
 private:
     DrawingPanel* _drawingPanel = nullptr;
+    void OnSizeChanged(wxSizeEvent &event);
 };

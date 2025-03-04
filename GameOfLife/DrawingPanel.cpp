@@ -24,8 +24,10 @@ void DrawingPanel::OnPaint(wxPaintEvent &event)
         wxMessageBox("Error: Cannot create graphics context");
         return;
     }
-    gc->SetPen(*wxBLACK); // outline in black
-    gc->SetBrush(*wxWHITE); // fill in white
+
+    gc->SetPen(*wxBLACK);
+    gc->SetBrush(*wxWHITE);
+
     int width, height;
     this->GetSize(&width, &height);
     width /= _gridSize;
@@ -38,4 +40,10 @@ void DrawingPanel::OnPaint(wxPaintEvent &event)
         }
     }
     delete gc;
+}
+
+void DrawingPanel::SetSize(const wxSize &size)
+{
+    this->wxWindowBase::SetSize(size);
+    this->Refresh();
 }

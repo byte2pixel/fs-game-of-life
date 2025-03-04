@@ -7,6 +7,7 @@ class DrawingPanel final : public wxPanel
 public:
     DrawingPanel(wxFrame *frame);
     ~DrawingPanel();
+    void SetSize(const wxSize& size);
 private:
     const int _gridSize = 15;
     void OnPaint(wxPaintEvent &event);
