@@ -26,6 +26,16 @@ void DrawingPanel::OnPaint(wxPaintEvent &event)
     }
     gc->SetPen(*wxBLACK); // outline in black
     gc->SetBrush(*wxWHITE); // fill in white
-    gc->DrawRectangle(50, 50, 100, 100);
+    int width, height;
+    this->GetSize(&width, &height);
+    width /= _gridSize;
+    height /= _gridSize;
+    for (int i = 0; i < _gridSize; i++)
+    {
+        for (int j = 0; j < _gridSize; j++)
+        {
+            gc->DrawRectangle(i * width, j * height, width, height);
+        }
+    }
     delete gc;
 }
