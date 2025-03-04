@@ -11,7 +11,7 @@ App::~App() {
 }
 
 bool App::OnInit() {
-
-
-	return true;
+    _mainWindow = new MainWindow();
+    _mainWindow->Show();
+    return true;
 }
