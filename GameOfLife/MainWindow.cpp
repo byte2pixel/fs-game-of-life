@@ -4,6 +4,7 @@ MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0,
 {
     _drawingPanel = new DrawingPanel(this);
     this->Bind(wxEVT_SIZE, &MainWindow::OnSizeChanged, this);
+    Initialize();
 }
 
 MainWindow::~MainWindow()
@@ -14,6 +15,16 @@ MainWindow::~MainWindow()
 // ReSharper disable once CppMemberFunctionMayBeConst (Rider does not recognize this as an event handler)
 void MainWindow::OnSizeChanged(wxSizeEvent &event)
 {
-    _drawingPanel->ResizePanel(event.GetSize());
+    _drawingPanel->OnSizeChanged(event.GetSize());
     event.Skip();
+}
+
+void MainWindow::Initialize()
+{
+    _grid.resize(_gridSize);
+    for (int i = 0; i < _gridSize; i++)
+    {
+        _grid[i].resize(_gridSize, false);
+    }
+    _drawingPanel->SetGridSize(_gridSize);
 }

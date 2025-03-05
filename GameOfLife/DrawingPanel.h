@@ -7,8 +7,9 @@ public:
     explicit DrawingPanel(wxFrame *frame);
     ~DrawingPanel() override;
     // TODO:  should really follow rule of 5
-    void ResizePanel(const wxSize& size);
+    void OnSizeChanged(const wxSize& size);
+    void SetGridSize(int gridSize);
 private:
-    const int _gridSize = 15.0;
-    void PaintPanel(wxPaintEvent &event);
+    int _gridSize = 5;
+    void OnCustomPaint(wxPaintEvent &event);
 };
