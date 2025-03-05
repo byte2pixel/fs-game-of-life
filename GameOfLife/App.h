@@ -3,12 +3,12 @@
 #include "wx/wx.h"
 #include "MainWindow.h"
 
-class App : public wxApp
+class App final : public wxApp
 {
 private:
     MainWindow* _mainWindow = nullptr;
 public:
     App();
-    ~App();
-    virtual bool OnInit();
+    ~App() override;
+    bool OnInit() override;
 };

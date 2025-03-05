@@ -8,12 +8,12 @@
 DrawingPanel::DrawingPanel(wxFrame *frame) : wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize)
 {
     this->wxWindowBase::SetBackgroundStyle(wxBG_STYLE_PAINT);
-    this->Bind(wxEVT_PAINT, &DrawingPanel::OnPaint, this);
+    this->Bind(wxEVT_PAINT, &DrawingPanel::PaintPanel, this);
 }
 
 DrawingPanel::~DrawingPanel() = default;
 
-void DrawingPanel::OnPaint(wxPaintEvent &event)
+void DrawingPanel::PaintPanel(wxPaintEvent &event)
 {
     wxAutoBufferedPaintDC dc(this);
     dc.Clear();
@@ -42,8 +42,8 @@ void DrawingPanel::OnPaint(wxPaintEvent &event)
     delete gc;
 }
 
-void DrawingPanel::SetSize(const wxSize &size)
+void DrawingPanel::ResizePanel(const wxSize &size)
 {
-    this->wxWindowBase::SetSize(size);
+    this->SetSize(size);
     this->Refresh();
 }

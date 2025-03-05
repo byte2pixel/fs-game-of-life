@@ -1,15 +1,14 @@
 #pragma once
 #include <wx/wx.h>
 
-
 class DrawingPanel final : public wxPanel
 {
 public:
-    DrawingPanel(wxFrame *frame);
-    ~DrawingPanel();
+    explicit DrawingPanel(wxFrame *frame);
+    ~DrawingPanel() override;
     // TODO:  should really follow rule of 5
-    void SetSize(const wxSize& size);
+    void ResizePanel(const wxSize& size);
 private:
     const int _gridSize = 15;
-    void OnPaint(wxPaintEvent &event);
+    void PaintPanel(wxPaintEvent &event);
 };

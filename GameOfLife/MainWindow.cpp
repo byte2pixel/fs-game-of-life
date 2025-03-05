@@ -14,6 +14,6 @@ MainWindow::~MainWindow()
 // ReSharper disable once CppMemberFunctionMayBeConst (Rider does not recognize this as an event handler)
 void MainWindow::OnSizeChanged(wxSizeEvent &event)
 {
-    _drawingPanel->SetSize(event.GetSize());
+    _drawingPanel->ResizePanel(event.GetSize());
     event.Skip();
 }

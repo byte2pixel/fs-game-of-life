@@ -6,7 +6,7 @@ class MainWindow: public wxFrame
 {
 public:
     MainWindow();
-    ~MainWindow();
+    ~MainWindow() override;
     // TODO:  should really follow rule of 5
 private:
     DrawingPanel* _drawingPanel = nullptr;

@@ -2,12 +2,10 @@
 
 wxIMPLEMENT_APP(App);
 
-App::App() {
-
-}
+App::App() = default;
 
 App::~App() {
-
+    delete _mainWindow;
 }
 
 bool App::OnInit() {
