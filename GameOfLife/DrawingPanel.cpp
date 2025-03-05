@@ -28,10 +28,9 @@ void DrawingPanel::PaintPanel(wxPaintEvent &event)
     gc->SetPen(*wxBLACK);
     gc->SetBrush(*wxWHITE);
 
-    int width, height;
-    this->GetSize(&width, &height);
-    width /= _gridSize;
-    height /= _gridSize;
+    const double size = _gridSize;
+    const double width = this->GetSize().GetWidth() / size;
+    const double height = this->GetSize().GetHeight() / size;
     for (int i = 0; i < _gridSize; i++)
     {
         for (int j = 0; j < _gridSize; j++)

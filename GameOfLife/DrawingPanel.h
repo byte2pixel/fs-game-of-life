@@ -9,6 +9,6 @@ public:
     // TODO:  should really follow rule of 5
     void ResizePanel(const wxSize& size);
 private:
-    const int _gridSize = 15;
+    const int _gridSize = 15.0;
     void PaintPanel(wxPaintEvent &event);
 };
