@@ -1,5 +1,5 @@
 #include "MainWindow.h"
-#include "IDs.h"
+#include "utility.h"
 #include "play.xpm"
 #include "pause.xpm"
 #include "next.xpm"
@@ -91,7 +91,6 @@ void MainWindow::OnPlayClicked(wxCommandEvent &event)
     _generations++;
     _livingCells = 0;
     UpdateStatusBar();
-    event.Skip();
 }
 
 /**
@@ -101,7 +100,6 @@ void MainWindow::OnPlayClicked(wxCommandEvent &event)
 void MainWindow::OnPauseClicked(wxCommandEvent &event)
 {
     UpdateStatusBar();
-    event.Skip();
 }
 
 /**
@@ -113,7 +111,6 @@ void MainWindow::OnNextClicked(wxCommandEvent &event)
     _generations++;
     _livingCells = 0;
     UpdateStatusBar();
-    event.Skip();
 }
 
 /**
@@ -135,7 +132,6 @@ void MainWindow::OnClearClicked(wxCommandEvent &event)
 
     UpdateStatusBar();
     Refresh();
-    event.Skip();
 }
 
 /**

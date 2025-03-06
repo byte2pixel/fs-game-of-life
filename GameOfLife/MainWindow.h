@@ -1,6 +1,7 @@
 #pragma once
 #include "wx/wx.h"
 #include "DrawingPanel.h"
+#include "utility.h"
 
 class MainWindow: public wxFrame
 {
@@ -10,7 +11,7 @@ public:
     // TODO:  should really follow rule of 5
     void Initialize();
 private:
-    std::vector<std::vector<bool>> _grid;
+    grid _grid;
     int _gridSize = 20;
     int _generations = 0;
     int _livingCells = 0;

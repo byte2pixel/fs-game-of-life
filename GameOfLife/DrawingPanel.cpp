@@ -11,7 +11,7 @@ wxBEGIN_EVENT_TABLE(DrawingPanel, wxPanel)
     EVT_LEFT_UP(DrawingPanel::OnMouseClick)
 wxEND_EVENT_TABLE()
 
-DrawingPanel::DrawingPanel(wxFrame *frame, std::vector<std::vector<bool>>& grid) : wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _grid(grid)
+DrawingPanel::DrawingPanel(wxFrame *frame, grid& grid) : wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _grid(grid)
 {
     this->wxWindowBase::SetBackgroundStyle(wxBG_STYLE_PAINT);
 }
@@ -97,5 +97,4 @@ void DrawingPanel::OnMouseClick(wxMouseEvent &event)
         _grid[col][row] = !_grid[col][row];
         this->Refresh();
     }
-
 }
