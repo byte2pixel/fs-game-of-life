@@ -1,9 +1,12 @@
 #include "MainWindow.h"
 
+wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
+    EVT_SIZE(MainWindow::OnSizeChanged)
+wxEND_EVENT_TABLE()
+
 MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0, 0), wxSize(500, 500))
 {
-    _drawingPanel = new DrawingPanel(this);
-    this->Bind(wxEVT_SIZE, &MainWindow::OnSizeChanged, this);
+    _drawingPanel = new DrawingPanel(this, _grid);
     Initialize();
 }
 
