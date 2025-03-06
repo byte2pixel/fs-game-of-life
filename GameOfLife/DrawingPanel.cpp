@@ -81,4 +81,5 @@ void DrawingPanel::OnMouseClick(wxMouseEvent &event)
         _grid[col][row] = !_grid[col][row];
         this->Refresh();
     }
+
 }

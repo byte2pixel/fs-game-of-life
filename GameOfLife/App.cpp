@@ -4,9 +4,7 @@ wxIMPLEMENT_APP(App);
 
 App::App() = default;
 
-App::~App() {
-    delete _mainWindow;
-}
+App::~App() = default;
 
 bool App::OnInit() {
     _mainWindow = new MainWindow();
