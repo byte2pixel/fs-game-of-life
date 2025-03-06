@@ -14,5 +14,6 @@ private:
     DrawingPanel* _drawingPanel = nullptr;
     void OnSizeChanged(wxSizeEvent &event);
     void Initialize();
+
     wxDECLARE_EVENT_TABLE();
 };
