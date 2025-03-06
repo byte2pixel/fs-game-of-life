@@ -18,6 +18,10 @@ DrawingPanel::DrawingPanel(wxFrame *frame, std::vector<std::vector<bool>>& grid)
 
 DrawingPanel::~DrawingPanel() = default;
 
+/**
+ * Handle the custom paint event
+ * @param event The event
+ */
 void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
 {
     wxAutoBufferedPaintDC dc(this);
@@ -53,18 +57,30 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
     delete gc;
 }
 
+/**
+ * Handle the size changed event
+ * @param size The size
+ */
 void DrawingPanel::OnSizeChanged(const wxSize &size)
 {
     this->SetSize(size);
     this->Refresh();
 }
 
+/**
+ * Set the grid size
+ * @param gridSize The grid size
+ */
 void DrawingPanel::SetGridSize(const int gridSize)
 {
     _gridSize = gridSize;
     this->Refresh();
 }
 
+/**
+ * Handle the mouse click event
+ * @param event The event
+ */
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
 void DrawingPanel::OnMouseClick(wxMouseEvent &event)
 {
@@ -73,8 +89,8 @@ void DrawingPanel::OnMouseClick(wxMouseEvent &event)
     const double width = static_cast<double>(GetSize().GetWidth()) / _gridSize;
     const double height = static_cast<double>(GetSize().GetHeight()) / _gridSize;
 
-    int col = static_cast<int>(mouseX / width);
-    int row = static_cast<int>(mouseY / height);
+    const int col = static_cast<int>(mouseX / width);
+    const int row = static_cast<int>(mouseY / height);
 
     if (col < _gridSize && row < _gridSize)
     {
