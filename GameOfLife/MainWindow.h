@@ -23,6 +23,7 @@ private:
     void OnNextClicked(wxCommandEvent &event);
     void OnClearClicked(wxCommandEvent &event);
     void UpdateStatusBar();
+    int GetLivingNeighbors(int x, int y);
 
     wxDECLARE_EVENT_TABLE();
 };

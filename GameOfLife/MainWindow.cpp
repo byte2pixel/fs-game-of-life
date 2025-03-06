@@ -23,6 +23,10 @@ MainWindow::~MainWindow()
     delete _drawingPanel;
 }
 
+/**
+ * Handle the size changed event
+ * @param event The event
+ */
 // ReSharper disable once CppMemberFunctionMayBeConst (Rider does not recognize this as an event handler)
 void MainWindow::OnSizeChanged(wxSizeEvent &event)
 {
@@ -30,6 +34,9 @@ void MainWindow::OnSizeChanged(wxSizeEvent &event)
     event.Skip();
 }
 
+/**
+ * Initialize the main window and its components
+ */
 void MainWindow::Initialize()
 {
     _toolBar = this->CreateToolBar(wxTB_TOP, wxID_ANY, "Toolbar");
@@ -57,6 +64,9 @@ void MainWindow::Initialize()
     this->Layout();
 }
 
+/**
+ * Update the status bar
+ */
 void MainWindow::UpdateStatusBar()
 {
     for (int i = 0; i < _gridSize; i++)
@@ -72,6 +82,10 @@ void MainWindow::UpdateStatusBar()
     _statusBar->SetStatusText(wxString::Format("Generations: %d, Living Cells: %d", _generations, _livingCells), 0);
 }
 
+/**
+ * Play the generations
+ * @param event The event
+ */
 void MainWindow::OnPlayClicked(wxCommandEvent &event)
 {
     _generations++;
@@ -80,12 +94,20 @@ void MainWindow::OnPlayClicked(wxCommandEvent &event)
     event.Skip();
 }
 
+/**
+ * Pause the generation
+ * @param event The event
+ */
 void MainWindow::OnPauseClicked(wxCommandEvent &event)
 {
     UpdateStatusBar();
     event.Skip();
 }
 
+/**
+ * Move to the next generation
+ * @param event The event
+ */
 void MainWindow::OnNextClicked(wxCommandEvent &event)
 {
     _generations++;
@@ -94,6 +116,10 @@ void MainWindow::OnNextClicked(wxCommandEvent &event)
     event.Skip();
 }
 
+/**
+ * Clear the grid
+ * @param event The event
+ */
 void MainWindow::OnClearClicked(wxCommandEvent &event)
 {
     _generations = 0;
@@ -110,4 +136,40 @@ void MainWindow::OnClearClicked(wxCommandEvent &event)
     UpdateStatusBar();
     Refresh();
     event.Skip();
+}
+
+/**
+ * Get the number of living neighbors for a given cell
+ * @param x The x coordinate of the cell
+ * @param y The y coordinate of the cell
+ * @return The number of living neighbors
+ */
+int MainWindow::GetLivingNeighbors(const int x, const int y)
+{
+    int livingNeighbors = 0;
+    // loop through the 8 neighbors, -1,-1 to 1,1
+    for (int i = -1; i <= 1; i++)
+    {
+        for (int j = -1; j <= 1; j++)
+        {
+            if (i == 0 && j == 0)
+            {
+                continue;  // ignore self
+            }
+
+            const int col = x + i;
+            const int row = y + j;
+
+            if (col < 0 || col >= _gridSize || row < 0 || row >= _gridSize)
+            {
+                continue; // ignore out of bounds
+            }
+
+            if (_grid[col][row])
+            {
+                livingNeighbors++; // count me I am alive!
+            }
+        }
+    }
+    return livingNeighbors;
 }
