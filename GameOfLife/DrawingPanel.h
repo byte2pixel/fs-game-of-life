@@ -10,9 +10,10 @@ public:
     void OnSizeChanged(const wxSize& size);
     void SetGridSize(int gridSize);
 private:
-    wxDECLARE_EVENT_TABLE();
     std::vector<std::vector<bool>>& _grid;
     int _gridSize = 5;
     void OnCustomPaint(wxPaintEvent &event);
     void OnMouseClick(wxMouseEvent &event);
+
+    wxDECLARE_EVENT_TABLE();
 };
