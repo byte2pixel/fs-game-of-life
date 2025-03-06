@@ -5,10 +5,15 @@
 #include "wx/graphics.h"
 #include "wx/dcbuffer.h"
 
-DrawingPanel::DrawingPanel(wxFrame *frame) : wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize)
+
+wxBEGIN_EVENT_TABLE(DrawingPanel, wxPanel)
+    EVT_PAINT(DrawingPanel::OnCustomPaint)
+    EVT_LEFT_UP(DrawingPanel::OnMouseClick)
+wxEND_EVENT_TABLE()
+
+DrawingPanel::DrawingPanel(wxFrame *frame, std::vector<std::vector<bool>>& grid) : wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _grid(grid)
 {
     this->wxWindowBase::SetBackgroundStyle(wxBG_STYLE_PAINT);
-    this->Bind(wxEVT_PAINT, &DrawingPanel::OnCustomPaint, this);
 }
 
 DrawingPanel::~DrawingPanel() = default;
@@ -26,7 +31,6 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
     }
 
     gc->SetPen(*wxBLACK);
-    gc->SetBrush(*wxWHITE);
 
     const double size = _gridSize;
     const double width = this->GetSize().GetWidth() / size;
@@ -35,6 +39,14 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
     {
         for (int j = 0; j < _gridSize; j++)
         {
+            if (_grid[i][j])
+            {
+                gc->SetBrush(*wxBLACK);
+            }
+            else
+            {
+                gc->SetBrush(*wxWHITE);
+            }
             gc->DrawRectangle(i * width, j * height, width, height);
         }
     }
@@ -51,4 +63,22 @@ void DrawingPanel::SetGridSize(const int gridSize)
 {
     _gridSize = gridSize;
     this->Refresh();
+}
+
+// ReSharper disable once CppParameterMayBeConstPtrOrRef
+void DrawingPanel::OnMouseClick(wxMouseEvent &event)
+{
+    int mouseX, mouseY;
+    event.GetPosition(&mouseX, &mouseY);
+    const double width = static_cast<double>(GetSize().GetWidth()) / _gridSize;
+    const double height = static_cast<double>(GetSize().GetHeight()) / _gridSize;
+
+    int col = static_cast<int>(mouseX / width);
+    int row = static_cast<int>(mouseY / height);
+
+    if (col < _gridSize && row < _gridSize)
+    {
+        _grid[col][row] = !_grid[col][row];
+        this->Refresh();
+    }
 }
