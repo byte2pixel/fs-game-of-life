@@ -1,5 +1,7 @@
 #pragma once
 
+typedef std::vector<std::vector<bool>> grid;
+
 enum : uint16_t
 {
     TOOLBAR_PLAY_BTN = 10000,
