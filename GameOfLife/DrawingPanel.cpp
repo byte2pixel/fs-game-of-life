@@ -19,7 +19,7 @@ DrawingPanel::DrawingPanel(wxFrame *frame, grid& grid) : wxPanel(frame, wxID_ANY
 DrawingPanel::~DrawingPanel() = default;
 
 /**
- * Handle the custom paint event
+ * @brief Handle the custom paint event
  * @param event The event
  */
 void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
@@ -58,7 +58,7 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
 }
 
 /**
- * Handle the size changed event
+ * @brief Handle the size changed event
  * @param size The size
  */
 void DrawingPanel::OnSizeChanged(const wxSize &size)
@@ -68,7 +68,7 @@ void DrawingPanel::OnSizeChanged(const wxSize &size)
 }
 
 /**
- * Set the grid size
+ * @brief Set the grid size
  * @param gridSize The grid size
  */
 void DrawingPanel::SetGridSize(const int gridSize)
@@ -78,7 +78,7 @@ void DrawingPanel::SetGridSize(const int gridSize)
 }
 
 /**
- * Handle the mouse click event
+ * @brief Handle the mouse click event
  * @param event The event
  */
 // ReSharper disable once CppParameterMayBeConstPtrOrRef

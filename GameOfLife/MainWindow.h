@@ -23,6 +23,7 @@ private:
     void OnPauseClicked(wxCommandEvent &event);
     void OnNextClicked(wxCommandEvent &event);
     void OnClearClicked(wxCommandEvent &event);
+    void NextGeneration();
     void UpdateStatusBar();
     int GetLivingNeighbors(int x, int y);
 
