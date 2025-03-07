@@ -24,7 +24,7 @@ MainWindow::~MainWindow()
 }
 
 /**
- * Handle the size changed event
+ * @brief Handle the size changed event
  * @param event The event
  */
 // ReSharper disable once CppMemberFunctionMayBeConst (Rider does not recognize this as an event handler)
@@ -35,7 +35,7 @@ void MainWindow::OnSizeChanged(wxSizeEvent &event)
 }
 
 /**
- * Initialize the main window and its components
+ * @brief Initialize the main window and its components
  */
 void MainWindow::Initialize()
 {
@@ -65,25 +65,15 @@ void MainWindow::Initialize()
 }
 
 /**
- * Update the status bar
+ * @brief Update the status bar
  */
 void MainWindow::UpdateStatusBar()
 {
-    for (int i = 0; i < _gridSize; i++)
-    {
-        for (int j = 0; j < _gridSize; j++)
-        {
-            if (_grid[i][j])
-            {
-                _livingCells++;
-            }
-        }
-    }
     _statusBar->SetStatusText(wxString::Format("Generations: %d, Living Cells: %d", _generations, _livingCells), 0);
 }
 
 /**
- * Play the generations
+ * @brief Play the generations
  * @param event The event
  */
 void MainWindow::OnPlayClicked(wxCommandEvent &event)
@@ -94,27 +84,26 @@ void MainWindow::OnPlayClicked(wxCommandEvent &event)
 }
 
 /**
- * Pause the generation
+ * @brief Pause the generation
  * @param event The event
  */
 void MainWindow::OnPauseClicked(wxCommandEvent &event)
 {
-    UpdateStatusBar();
 }
 
 /**
- * Move to the next generation
+ * @brief Move to the next generation
  * @param event The event
  */
 void MainWindow::OnNextClicked(wxCommandEvent &event)
 {
-    _generations++;
-    _livingCells = 0;
+    NextGeneration();
     UpdateStatusBar();
+    Refresh();
 }
 
 /**
- * Clear the grid
+ * @brief Clear the grid
  * @param event The event
  */
 void MainWindow::OnClearClicked(wxCommandEvent &event)
@@ -135,7 +124,7 @@ void MainWindow::OnClearClicked(wxCommandEvent &event)
 }
 
 /**
- * Get the number of living neighbors for a given cell
+ * @brief Get the number of living neighbors for a given cell
  * @param x The x coordinate of the cell
  * @param y The y coordinate of the cell
  * @return The number of living neighbors
@@ -168,4 +157,39 @@ int MainWindow::GetLivingNeighbors(const int x, const int y)
         }
     }
     return livingNeighbors;
+}
+
+/**
+ * @brief Move to the next generation
+ */
+void MainWindow::NextGeneration()
+{
+    grid sandbox = _grid;
+    _livingCells = 0;
+    for (int i = 0; i < _gridSize; i++)
+    {
+        for (int j = 0; j < _gridSize; j++)
+        {
+            const int livingNeighbors = GetLivingNeighbors(i, j);
+            if (_grid[i][j])
+            {
+                if (livingNeighbors < 2 || livingNeighbors > 3)
+                {
+                    sandbox[i][j] = false;
+                    continue;
+                }
+                _livingCells++;
+            }
+            else
+            {
+                if (livingNeighbors == 3)
+                {
+                    sandbox[i][j] = true;
+                    _livingCells++;
+                }
+            }
+        }
+    }
+    _grid.swap(sandbox);
+    _generations++;
 }
