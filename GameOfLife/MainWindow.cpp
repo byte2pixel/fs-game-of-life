@@ -1,3 +1,4 @@
+// ReSharper disable CppMemberFunctionMayBeConst - Not all functions are const because they are event handlers
 #include "MainWindow.h"
 #include "utility.h"
 #include "play.xpm"
@@ -11,23 +12,25 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(TOOLBAR_PAUSE_BTN, MainWindow::OnPauseClicked)
     EVT_MENU(TOOLBAR_NEXT_BTN, MainWindow::OnNextClicked)
     EVT_MENU(TOOLBAR_CLEAR_BTN, MainWindow::OnClearClicked)
+    EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
 wxEND_EVENT_TABLE()
 
 MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0, 0), wxSize(500, 500))
 {
     _drawingPanel = new DrawingPanel(this, _grid);
+    _timer = new wxTimer(this, TIMER_ID);
 }
 
 MainWindow::~MainWindow()
 {
     delete _drawingPanel;
+    delete _timer;
 }
 
 /**
  * @brief Handle the size changed event
  * @param event The event
  */
-// ReSharper disable once CppMemberFunctionMayBeConst (Rider does not recognize this as an event handler)
 void MainWindow::OnSizeChanged(wxSizeEvent &event)
 {
     _drawingPanel->OnSizeChanged(event.GetSize());
@@ -78,9 +81,7 @@ void MainWindow::UpdateStatusBar()
  */
 void MainWindow::OnPlayClicked(wxCommandEvent &event)
 {
-    _generations++;
-    _livingCells = 0;
-    UpdateStatusBar();
+    _timer->Start(_timerInterval);
 }
 
 /**
@@ -89,6 +90,7 @@ void MainWindow::OnPlayClicked(wxCommandEvent &event)
  */
 void MainWindow::OnPauseClicked(wxCommandEvent &event)
 {
+    _timer->Stop();
 }
 
 /**
@@ -98,8 +100,6 @@ void MainWindow::OnPauseClicked(wxCommandEvent &event)
 void MainWindow::OnNextClicked(wxCommandEvent &event)
 {
     NextGeneration();
-    UpdateStatusBar();
-    Refresh();
 }
 
 /**
@@ -192,4 +192,15 @@ void MainWindow::NextGeneration()
     }
     _grid.swap(sandbox);
     _generations++;
+    UpdateStatusBar();
+    Refresh();
+}
+
+/**
+ * @brief Handle the timer elapsed event
+ * @param event The event
+ */
+void MainWindow::OnTimerElapsed(wxTimerEvent &event)
+{
+    NextGeneration();
 }
