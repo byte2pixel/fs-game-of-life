@@ -34,7 +34,7 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
         return;
     }
 
-    gc->SetPen(*wxBLACK);
+    gc->SetPen(*wxGREY_PEN);
 
     const double size = _gridSize;
     const double width = this->GetSize().GetWidth() / size;
