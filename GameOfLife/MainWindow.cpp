@@ -17,7 +17,7 @@ wxEND_EVENT_TABLE()
 
 MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0, 0), wxSize(500, 500))
 {
-    _drawingPanel = new DrawingPanel(this, _grid);
+    _drawingPanel = new DrawingPanel(this, _grid, &_settings);
     _timer = new wxTimer(this, TIMER_ID);
 }
 
@@ -55,12 +55,12 @@ void MainWindow::Initialize()
     _toolBar->AddTool(TOOLBAR_CLEAR_BTN, "Clear", trashIcon);
     _toolBar->Realize();
 
-    _grid.resize(_gridSize);
-    for (int i = 0; i < _gridSize; i++)
+    _grid.resize(_settings.GridSize);
+    for (int i = 0; i < _settings.GridSize; i++)
     {
-        _grid[i].resize(_gridSize, false);
+        _grid[i].resize(_settings.GridSize, false);
     }
-    _drawingPanel->SetGridSize(_gridSize);
+    _drawingPanel->SetGridSize(_settings.GridSize);
 
     _statusBar = this->CreateStatusBar(1, wxSTB_DEFAULT_STYLE, wxID_ANY, "Status");
     UpdateStatusBar();
@@ -81,7 +81,7 @@ void MainWindow::UpdateStatusBar()
  */
 void MainWindow::OnPlayClicked(wxCommandEvent &event)
 {
-    _timer->Start(_timerInterval);
+    _timer->Start(_settings.TimerInterval);
 }
 
 /**
@@ -111,9 +111,9 @@ void MainWindow::OnClearClicked(wxCommandEvent &event)
     _generations = 0;
     _livingCells = 0;
 
-    for (int i = 0; i < _gridSize; i++)
+    for (int i = 0; i < _settings.GridSize; i++)
     {
-        for (int j = 0; j < _gridSize; j++)
+        for (int j = 0; j < _settings.GridSize; j++)
         {
             _grid[i][j] = false;
         }
@@ -145,7 +145,7 @@ int MainWindow::GetLivingNeighbors(const int x, const int y)
             const int col = x + i;
             const int row = y + j;
 
-            if (col < 0 || col >= _gridSize || row < 0 || row >= _gridSize)
+            if (col < 0 || col >= _settings.GridSize || row < 0 || row >= _settings.GridSize)
             {
                 continue; // ignore out of bounds
             }
@@ -164,11 +164,11 @@ int MainWindow::GetLivingNeighbors(const int x, const int y)
  */
 void MainWindow::NextGeneration()
 {
-    grid sandbox = _grid;
+    Grid sandbox = _grid;
     _livingCells = 0;
-    for (int i = 0; i < _gridSize; i++)
+    for (int i = 0; i < _settings.GridSize; i++)
     {
-        for (int j = 0; j < _gridSize; j++)
+        for (int j = 0; j < _settings.GridSize; j++)
         {
             const int livingNeighbors = GetLivingNeighbors(i, j);
             if (_grid[i][j])

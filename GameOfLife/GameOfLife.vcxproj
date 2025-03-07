@@ -138,6 +138,7 @@
   <ItemGroup>
     <ClInclude Include="App.h" />
     <ClInclude Include="DrawingPanel.h" />
+    <ClInclude Include="Settings.h" />
     <ClInclude Include="utility.h" />
     <ClInclude Include="MainWindow.h" />
   </ItemGroup>

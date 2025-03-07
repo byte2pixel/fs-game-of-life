@@ -11,7 +11,7 @@ wxBEGIN_EVENT_TABLE(DrawingPanel, wxPanel)
     EVT_LEFT_UP(DrawingPanel::OnMouseClick)
 wxEND_EVENT_TABLE()
 
-DrawingPanel::DrawingPanel(wxFrame *frame, grid& grid) : wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _grid(grid)
+DrawingPanel::DrawingPanel(wxFrame *frame, Grid& grid, Settings* settings) : wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _grid(grid), _settings(settings)
 {
     this->wxWindowBase::SetBackgroundStyle(wxBG_STYLE_PAINT);
 }
@@ -36,20 +36,20 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
 
     gc->SetPen(*wxGREY_PEN);
 
-    const double size = _gridSize;
+    const double size = _settings->GridSize;
     const double width = this->GetSize().GetWidth() / size;
     const double height = this->GetSize().GetHeight() / size;
-    for (int i = 0; i < _gridSize; i++)
+    for (int i = 0; i < _settings->GridSize; i++)
     {
-        for (int j = 0; j < _gridSize; j++)
+        for (int j = 0; j < _settings->GridSize; j++)
         {
             if (_grid[i][j])
             {
-                gc->SetBrush(*wxBLACK);
+                gc->SetBrush(_settings->GetLivingColor());
             }
             else
             {
-                gc->SetBrush(*wxWHITE);
+                gc->SetBrush(_settings->GetDeadColor());
             }
             gc->DrawRectangle(i * width, j * height, width, height);
         }
@@ -73,7 +73,6 @@ void DrawingPanel::OnSizeChanged(const wxSize &size)
  */
 void DrawingPanel::SetGridSize(const int gridSize)
 {
-    _gridSize = gridSize;
     this->Refresh();
 }
 
@@ -86,13 +85,13 @@ void DrawingPanel::OnMouseClick(wxMouseEvent &event)
 {
     int mouseX, mouseY;
     event.GetPosition(&mouseX, &mouseY);
-    const double width = static_cast<double>(GetSize().GetWidth()) / _gridSize;
-    const double height = static_cast<double>(GetSize().GetHeight()) / _gridSize;
+    const double width = static_cast<double>(GetSize().GetWidth()) / _settings->GridSize;
+    const double height = static_cast<double>(GetSize().GetHeight()) / _settings->GridSize;
 
     const int col = static_cast<int>(mouseX / width);
     const int row = static_cast<int>(mouseY / height);
 
-    if (col < _gridSize && row < _gridSize)
+    if (col < _settings->GridSize && row < _settings->GridSize)
     {
         _grid[col][row] = !_grid[col][row];
         this->Refresh();

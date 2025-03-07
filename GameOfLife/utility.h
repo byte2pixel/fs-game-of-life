@@ -1,6 +1,6 @@
 #pragma once
 
-typedef std::vector<std::vector<bool>> grid;
+typedef std::vector<std::vector<bool>> Grid;
 
 enum : uint16_t
 {

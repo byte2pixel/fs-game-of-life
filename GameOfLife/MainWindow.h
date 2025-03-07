@@ -1,6 +1,7 @@
 #pragma once
 #include "wx/wx.h"
 #include "DrawingPanel.h"
+#include "Settings.h"
 #include "utility.h"
 
 class MainWindow: public wxFrame
@@ -11,9 +12,8 @@ public:
     // TODO:  should really follow rule of 5
     void Initialize();
 private:
-    grid _grid;
-    int _gridSize = 20;
-    int _timerInterval = 50; // milliseconds
+    Grid _grid;
+    Settings _settings;
     int _generations = 0;
     int _livingCells = 0;
     wxToolBar* _toolBar;
