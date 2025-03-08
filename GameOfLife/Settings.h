@@ -9,6 +9,7 @@ struct Settings
     wxColour LivingCellColor = wxColour(128, 128, 128, 255);
     wxColour DeadCellColor = wxColour(255, 255, 255, 255);
     wxColour GridColor = wxColour(55, 55, 55, 255);
+    bool ShowNeighbors = false;
 
     void SetLivingColor(const wxColour& color)
     {
@@ -68,6 +69,7 @@ struct Settings
         file.AddLine(WriteColor(LivingCellColor));
         file.AddLine(WriteColor(DeadCellColor));
         file.AddLine(WriteColor(GridColor));
+        file.AddLine(wxString::Format(wxT("%i"), ShowNeighbors));
 
         file.Write();
         file.Close();
@@ -84,10 +86,11 @@ struct Settings
         {
             return false;
         }
-        GridSize = wxAtoi(file.GetFirstLine());
 
+        GridSize = wxAtoi(file.GetFirstLine());
         TimerInterval = wxAtoi(file.GetNextLine());
 
+        // Load colors
         unsigned char r, g, b, a;
         const wxString livingColor = file.GetNextLine();
         wxSscanf(livingColor, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4
@@ -103,6 +106,8 @@ struct Settings
         wxSscanf(gridColor, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4
             ? GridColor = wxColour(r, g, b, a)
             : GridColor = wxColour(55, 55, 55, 255);
+
+        ShowNeighbors = wxAtoi(file.GetNextLine());
 
         return true;
     }

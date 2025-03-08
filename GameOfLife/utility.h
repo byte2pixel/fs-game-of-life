@@ -2,6 +2,7 @@
 #include <crtdbg.h>
 
 typedef std::vector<std::vector<bool>> Grid;
+typedef std::vector<std::vector<int>> Neighbors;
 
 enum : uint16_t
 {
@@ -9,6 +10,9 @@ enum : uint16_t
     TOOLBAR_PAUSE_BTN = 10001,
     TOOLBAR_NEXT_BTN = 10002,
     TOOLBAR_CLEAR_BTN = 10003,
+
+    MENU_BAR_SETTINGS = 10100,
+    MENU_BAR_SHOW_NEIGHBORS = 10101,
 
     TIMER_ID = 10200
 };

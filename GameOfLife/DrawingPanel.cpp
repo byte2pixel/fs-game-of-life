@@ -2,16 +2,17 @@
 
 #include <wx/msgdlg.h>
 
+#include "MainWindow.h"
 #include "wx/graphics.h"
 #include "wx/dcbuffer.h"
-
 
 wxBEGIN_EVENT_TABLE(DrawingPanel, wxPanel)
     EVT_PAINT(DrawingPanel::OnCustomPaint)
     EVT_LEFT_UP(DrawingPanel::OnMouseClick)
 wxEND_EVENT_TABLE()
 
-DrawingPanel::DrawingPanel(wxFrame *frame, Grid& grid, Settings* settings) : wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _grid(grid), _settings(settings)
+DrawingPanel::DrawingPanel(wxFrame* frame, Grid& grid, Neighbors& neighbors, Settings* settings) :
+    wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _grid(grid), _neighbors(neighbors), _settings(settings)
 {
     this->wxWindowBase::SetBackgroundStyle(wxBG_STYLE_PAINT);
 }
@@ -22,12 +23,12 @@ DrawingPanel::~DrawingPanel() = default;
  * @brief Handle the custom paint event
  * @param event The event
  */
-void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
+void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
 {
     wxAutoBufferedPaintDC dc(this);
     dc.Clear();
 
-    wxGraphicsContext *gc = wxGraphicsContext::Create(dc);
+    wxGraphicsContext* gc = wxGraphicsContext::Create(dc);
     if (!gc)
     {
         wxMessageBox("Error: Cannot create graphics context");
@@ -36,6 +37,9 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
 
     gc->SetPen(_settings->GetGridColor());
 
+    gc->SetFont(wxFontInfo(10), *wxRED);
+
+
     const double size = _settings->GridSize;
     const double width = GetSize().GetWidth() / size;
     const double height = GetSize().GetHeight() / size;
@@ -43,6 +47,8 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
     {
         for (int j = 0; j < _settings->GridSize; j++)
         {
+            const double x = i * width;
+            const double y = j * height;
             if (_grid[i][j])
             {
                 gc->SetBrush(_settings->GetLivingColor());
@@ -51,7 +57,14 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
             {
                 gc->SetBrush(_settings->GetDeadColor());
             }
-            gc->DrawRectangle(i * width, j * height, width, height);
+            gc->DrawRectangle(x, y, width, height);
+            if (_settings->ShowNeighbors && _neighbors[i][j] > 0)
+            {
+                const wxString neighborText = wxString::Format("%d", _neighbors[i][j]);
+                double textWidth, textHeight;
+                gc->GetTextExtent(neighborText, &textWidth, &textHeight);
+                gc->DrawText(neighborText, x + (width - textWidth) / 2, y + (height - textHeight) / 2);
+            }
         }
     }
     delete gc;
@@ -71,7 +84,7 @@ void DrawingPanel::SetGridSize(const int gridSize)
  * @param event The event
  */
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
-void DrawingPanel::OnMouseClick(wxMouseEvent &event)
+void DrawingPanel::OnMouseClick(wxMouseEvent& event)
 {
     int mouseX, mouseY;
     event.GetPosition(&mouseX, &mouseY);
@@ -84,6 +97,6 @@ void DrawingPanel::OnMouseClick(wxMouseEvent &event)
     if (col < _settings->GridSize && row < _settings->GridSize)
     {
         _grid[col][row] = !_grid[col][row];
-        this->Refresh();
+        dynamic_cast<MainWindow*>(GetParent())->UpdateUi(col, row);
     }
 }

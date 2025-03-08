@@ -13,7 +13,8 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(TOOLBAR_PAUSE_BTN, MainWindow::OnPauseClicked)
     EVT_MENU(TOOLBAR_NEXT_BTN, MainWindow::OnNextClicked)
     EVT_MENU(TOOLBAR_CLEAR_BTN, MainWindow::OnClearClicked)
-    EVT_MENU(wxID_PREFERENCES, MainWindow::OnSettingsClicked)
+    EVT_MENU(MENU_BAR_SETTINGS, MainWindow::OnSettingsClicked)
+    EVT_MENU(MENU_BAR_SHOW_NEIGHBORS, MainWindow::OnShowNeighborsClicked)
     EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
 wxEND_EVENT_TABLE()
 
@@ -23,7 +24,7 @@ MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0,
     {
         _settings.SaveSettings("settings.txt");
     }
-    _drawingPanel = new DrawingPanel(this, _grid, &_settings);
+    _drawingPanel = new DrawingPanel(this, _grid, _neighbors, &_settings);
     _timer = new wxTimer(this, TIMER_ID);
 }
 
@@ -38,7 +39,7 @@ MainWindow::~MainWindow()
  * @brief Handle the size changed event
  * @param event The event
  */
-void MainWindow::OnSizeChanged(wxSizeEvent &event)
+void MainWindow::OnSizeChanged(wxSizeEvent& event)
 {
     _drawingPanel->SetSize(event.GetSize());
     event.Skip();
@@ -49,9 +50,11 @@ void MainWindow::OnSizeChanged(wxSizeEvent &event)
  */
 void MainWindow::ResizeGrid()
 {
+    _neighbors.resize(_settings.GridSize);
     _grid.resize(_settings.GridSize);
     for (int i = 0; i < _settings.GridSize; i++)
     {
+        _neighbors[i].resize(_settings.GridSize);
         _grid[i].resize(_settings.GridSize, false);
     }
     _drawingPanel->SetGridSize(_settings.GridSize);
@@ -64,8 +67,21 @@ void MainWindow::Initialize()
 {
     wxMenuBar* menuBar = new wxMenuBar();
     wxMenu* optionsMenu = new wxMenu();
-    optionsMenu->Append(wxID_PREFERENCES, "Settings");
+    optionsMenu->Append(MENU_BAR_SETTINGS, "Settings");
     menuBar->Append(optionsMenu, "Options");
+
+    wxMenu* viewMenu = new wxMenu();
+    _showNeighborsMenuItem = new wxMenuItem(
+        viewMenu,
+        MENU_BAR_SHOW_NEIGHBORS,
+        "Show Neighbors",
+        "Shows how many neighbors are alive.",
+        wxITEM_CHECK);
+    viewMenu->Append(_showNeighborsMenuItem);
+    menuBar->Append(viewMenu, "View");
+
+    _showNeighborsMenuItem->Check(_settings.ShowNeighbors);
+
     SetMenuBar(menuBar);
 
     _toolBar = this->CreateToolBar(wxTB_TOP, wxID_ANY, "Toolbar");
@@ -100,7 +116,7 @@ void MainWindow::UpdateStatusBar()
  * @brief Play the generations
  * @param event The event
  */
-void MainWindow::OnPlayClicked(wxCommandEvent &event)
+void MainWindow::OnPlayClicked(wxCommandEvent& event)
 {
     _timer->Start(_settings.TimerInterval);
 }
@@ -109,7 +125,7 @@ void MainWindow::OnPlayClicked(wxCommandEvent &event)
  * @brief Pause the generation
  * @param event The event
  */
-void MainWindow::OnPauseClicked(wxCommandEvent &event)
+void MainWindow::OnPauseClicked(wxCommandEvent& event)
 {
     _timer->Stop();
 }
@@ -118,7 +134,7 @@ void MainWindow::OnPauseClicked(wxCommandEvent &event)
  * @brief Move to the next generation
  * @param event The event
  */
-void MainWindow::OnNextClicked(wxCommandEvent &event)
+void MainWindow::OnNextClicked(wxCommandEvent& event)
 {
     NextGeneration();
 }
@@ -127,7 +143,7 @@ void MainWindow::OnNextClicked(wxCommandEvent &event)
  * @brief Clear the grid
  * @param event The event
  */
-void MainWindow::OnClearClicked(wxCommandEvent &event)
+void MainWindow::OnClearClicked(wxCommandEvent& event)
 {
     _generations = 0;
     _livingCells = 0;
@@ -137,6 +153,7 @@ void MainWindow::OnClearClicked(wxCommandEvent &event)
         for (int j = 0; j < _settings.GridSize; j++)
         {
             _grid[i][j] = false;
+            _neighbors[i][j] = 0;
         }
     }
 
@@ -160,7 +177,7 @@ int MainWindow::GetLivingNeighbors(const int x, const int y)
         {
             if (i == 0 && j == 0)
             {
-                continue;  // ignore self
+                continue; // ignore self
             }
 
             const int col = x + i;
@@ -211,6 +228,7 @@ void MainWindow::NextGeneration()
             }
         }
     }
+    UpdateNeighbors();
     _grid.swap(sandbox);
     _generations++;
     UpdateStatusBar();
@@ -218,10 +236,24 @@ void MainWindow::NextGeneration()
 }
 
 /**
+ * @brief Update the neighbors counts
+ */
+void MainWindow::UpdateNeighbors()
+{
+    for (int i = 0; i < _settings.GridSize; i++)
+    {
+        for (int j = 0; j < _settings.GridSize; j++)
+        {
+            _neighbors[i][j] = GetLivingNeighbors(i, j);
+        }
+    }
+}
+
+/**
  * @brief Handle the timer elapsed event
  * @param event The event
  */
-void MainWindow::OnTimerElapsed(wxTimerEvent &event)
+void MainWindow::OnTimerElapsed(wxTimerEvent& event)
 {
     NextGeneration();
 }
@@ -230,7 +262,7 @@ void MainWindow::OnTimerElapsed(wxTimerEvent &event)
  * @brief Handle the settings clicked event
  * @param event The event
  */
-void MainWindow::OnSettingsClicked(wxCommandEvent &event)
+void MainWindow::OnSettingsClicked(wxCommandEvent& event)
 {
     SettingsDialog dialog(this, wxID_ANY, "Settings", &_settings);
     if (dialog.ShowModal() == wxID_OK)
@@ -238,4 +270,25 @@ void MainWindow::OnSettingsClicked(wxCommandEvent &event)
         ResizeGrid();
         Refresh();
     }
+}
+
+/**
+ * @brief Handle the show neighbors clicked event
+ * @param event The event
+ */
+void MainWindow::OnShowNeighborsClicked(wxCommandEvent& event)
+{
+    _settings.ShowNeighbors = _showNeighborsMenuItem->IsChecked();
+    _showNeighborsMenuItem->Check(_settings.ShowNeighbors);
+}
+
+/**
+ * @brief Update the UI
+ */
+void MainWindow::UpdateUi(int x, int y)
+{
+    _livingCells += _grid[x][y] ? 1 : -1;
+    UpdateStatusBar();
+    UpdateNeighbors();
+    Refresh();
 }
