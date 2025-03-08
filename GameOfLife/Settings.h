@@ -1,12 +1,14 @@
 #pragma once
 #include <wx/wx.h>
+#include <wx/textfile.h>
 
 struct Settings
 {
     int GridSize = 15;
     int TimerInterval = 50;
-    wxColour LivingCellColor = wxColour(128,128,128, 255);
-    wxColour DeadCellColor = wxColour(255,255,255, 255);
+    wxColour LivingCellColor = wxColour(128, 128, 128, 255);
+    wxColour DeadCellColor = wxColour(255, 255, 255, 255);
+    wxColour GridColor = wxColour(55, 55, 55, 255);
 
     void SetLivingColor(const wxColour& color)
     {
@@ -18,6 +20,11 @@ struct Settings
         DeadCellColor = color;
     }
 
+    void SetGridColor(const wxColour& color)
+    {
+        GridColor = color;
+    }
+
     wxColour GetLivingColor() const
     {
         return LivingCellColor;
@@ -26,5 +33,77 @@ struct Settings
     wxColour GetDeadColor()
     {
         return DeadCellColor;
+    }
+
+    wxColour GetGridColor()
+    {
+        return GridColor;
+    }
+
+    static wxString WriteColor(const wxColor &color)
+    {
+        return wxString::Format(wxT("%hhu %hhu %hhu %hhu"),
+                                color.Red(),
+                                color.Green(),
+                                color.Blue(),
+                                color.Alpha());
+    }
+
+    void SaveSettings(const wxString& filename) const
+    {
+        wxTextFile file(filename);
+        if (!file.Exists())
+        {
+            file.Create();
+        }
+        if (!file.Open())
+        {
+            return;
+        }
+
+        file.Clear();
+
+        file.AddLine(wxString::Format(wxT("%i"), GridSize));
+        file.AddLine(wxString::Format(wxT("%i"), TimerInterval));
+        file.AddLine(WriteColor(LivingCellColor));
+        file.AddLine(WriteColor(DeadCellColor));
+        file.AddLine(WriteColor(GridColor));
+
+        file.Write();
+        file.Close();
+    }
+
+    bool LoadSettings(const wxString& filename)
+    {
+        wxTextFile file(filename);
+        if (!file.Exists())
+        {
+            return false;
+        }
+        if (!file.Open())
+        {
+            return false;
+        }
+        GridSize = wxAtoi(file.GetFirstLine());
+
+        TimerInterval = wxAtoi(file.GetNextLine());
+
+        unsigned char r, g, b, a;
+        const wxString livingColor = file.GetNextLine();
+        wxSscanf(livingColor, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4
+            ? LivingCellColor = wxColour(r, g, b, a)
+            : LivingCellColor = wxColour(128, 128, 128, 255);
+
+        const wxString deadColor = file.GetNextLine();
+        wxSscanf(deadColor, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4
+            ? DeadCellColor = wxColour(r, g, b, a)
+            : DeadCellColor = wxColour(255, 255, 255, 255);
+
+        const wxString gridColor = file.GetNextLine();
+        wxSscanf(gridColor, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4
+            ? GridColor = wxColour(r, g, b, a)
+            : GridColor = wxColour(55, 55, 55, 255);
+
+        return true;
     }
 };

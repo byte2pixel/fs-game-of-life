@@ -4,6 +4,7 @@
 #include "play.xpm"
 #include "pause.xpm"
 #include "next.xpm"
+#include "SettingsDialog.h"
 #include "trash.xpm"
 
 wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
@@ -12,17 +13,23 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(TOOLBAR_PAUSE_BTN, MainWindow::OnPauseClicked)
     EVT_MENU(TOOLBAR_NEXT_BTN, MainWindow::OnNextClicked)
     EVT_MENU(TOOLBAR_CLEAR_BTN, MainWindow::OnClearClicked)
+    EVT_MENU(wxID_PREFERENCES, MainWindow::OnSettingsClicked)
     EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
 wxEND_EVENT_TABLE()
 
 MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0, 0), wxSize(500, 500))
 {
+    if (!_settings.LoadSettings("settings.txt"))
+    {
+        _settings.SaveSettings("settings.txt");
+    }
     _drawingPanel = new DrawingPanel(this, _grid, &_settings);
     _timer = new wxTimer(this, TIMER_ID);
 }
 
 MainWindow::~MainWindow()
 {
+    _settings.SaveSettings("settings.txt");
     delete _drawingPanel;
     delete _timer;
 }
@@ -33,8 +40,21 @@ MainWindow::~MainWindow()
  */
 void MainWindow::OnSizeChanged(wxSizeEvent &event)
 {
-    _drawingPanel->OnSizeChanged(event.GetSize());
+    _drawingPanel->SetSize(event.GetSize());
     event.Skip();
+}
+
+/**
+ * @brief Resize the grid
+ */
+void MainWindow::ResizeGrid()
+{
+    _grid.resize(_settings.GridSize);
+    for (int i = 0; i < _settings.GridSize; i++)
+    {
+        _grid[i].resize(_settings.GridSize, false);
+    }
+    _drawingPanel->SetGridSize(_settings.GridSize);
 }
 
 /**
@@ -42,6 +62,12 @@ void MainWindow::OnSizeChanged(wxSizeEvent &event)
  */
 void MainWindow::Initialize()
 {
+    wxMenuBar* menuBar = new wxMenuBar();
+    wxMenu* optionsMenu = new wxMenu();
+    optionsMenu->Append(wxID_PREFERENCES, "Settings");
+    menuBar->Append(optionsMenu, "Options");
+    SetMenuBar(menuBar);
+
     _toolBar = this->CreateToolBar(wxTB_TOP, wxID_ANY, "Toolbar");
 
     const wxBitmap playIcon(play_xpm);
@@ -55,12 +81,7 @@ void MainWindow::Initialize()
     _toolBar->AddTool(TOOLBAR_CLEAR_BTN, "Clear", trashIcon);
     _toolBar->Realize();
 
-    _grid.resize(_settings.GridSize);
-    for (int i = 0; i < _settings.GridSize; i++)
-    {
-        _grid[i].resize(_settings.GridSize, false);
-    }
-    _drawingPanel->SetGridSize(_settings.GridSize);
+    ResizeGrid();
 
     _statusBar = this->CreateStatusBar(1, wxSTB_DEFAULT_STYLE, wxID_ANY, "Status");
     UpdateStatusBar();
@@ -203,4 +224,18 @@ void MainWindow::NextGeneration()
 void MainWindow::OnTimerElapsed(wxTimerEvent &event)
 {
     NextGeneration();
+}
+
+/**
+ * @brief Handle the settings clicked event
+ * @param event The event
+ */
+void MainWindow::OnSettingsClicked(wxCommandEvent &event)
+{
+    SettingsDialog dialog(this, wxID_ANY, "Settings", &_settings);
+    if (dialog.ShowModal() == wxID_OK)
+    {
+        ResizeGrid();
+        Refresh();
+    }
 }

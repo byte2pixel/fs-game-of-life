@@ -21,11 +21,13 @@ private:
     DrawingPanel* _drawingPanel = nullptr;
     wxTimer* _timer;
     void OnSizeChanged(wxSizeEvent &event);
+    void ResizeGrid();
     void OnPlayClicked(wxCommandEvent &event);
     void OnPauseClicked(wxCommandEvent &event);
     void OnNextClicked(wxCommandEvent &event);
     void OnClearClicked(wxCommandEvent &event);
     void OnTimerElapsed(wxTimerEvent &event);
+    void OnSettingsClicked(wxCommandEvent &event);
     void NextGeneration();
     void UpdateStatusBar();
     int GetLivingNeighbors(int x, int y);

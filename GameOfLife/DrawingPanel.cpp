@@ -34,11 +34,11 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
         return;
     }
 
-    gc->SetPen(*wxGREY_PEN);
+    gc->SetPen(_settings->GetGridColor());
 
     const double size = _settings->GridSize;
-    const double width = this->GetSize().GetWidth() / size;
-    const double height = this->GetSize().GetHeight() / size;
+    const double width = GetSize().GetWidth() / size;
+    const double height = GetSize().GetHeight() / size;
     for (int i = 0; i < _settings->GridSize; i++)
     {
         for (int j = 0; j < _settings->GridSize; j++)
@@ -55,16 +55,6 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent &event)
         }
     }
     delete gc;
-}
-
-/**
- * @brief Handle the size changed event
- * @param size The size
- */
-void DrawingPanel::OnSizeChanged(const wxSize &size)
-{
-    this->SetSize(size);
-    this->Refresh();
 }
 
 /**

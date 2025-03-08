@@ -10,7 +10,6 @@ public:
     explicit DrawingPanel(wxFrame *frame, Grid& grid, Settings* settings);
     ~DrawingPanel() override;
     // TODO:  should really follow rule of 5
-    void OnSizeChanged(const wxSize& size);
     void SetGridSize(int gridSize);
 private:
     Grid& _grid;
