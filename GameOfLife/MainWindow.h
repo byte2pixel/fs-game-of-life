@@ -11,7 +11,7 @@ public:
     ~MainWindow() override;
     // TODO:  should really follow rule of 5
     void Initialize();
-    void UpdateUi(int x, int y);
+    void SingleCellUpdated(int x, int y);
 private:
     Grid _grid;
     Neighbors _neighbors;
@@ -23,8 +23,8 @@ private:
     wxMenuItem* _showNeighborsMenuItem;
     DrawingPanel* _drawingPanel = nullptr;
     wxTimer* _timer;
+    // Event handlers
     void OnSizeChanged(wxSizeEvent &event);
-    void ResizeGrid();
     void OnPlayClicked(wxCommandEvent &event);
     void OnPauseClicked(wxCommandEvent &event);
     void OnNextClicked(wxCommandEvent &event);
@@ -32,6 +32,10 @@ private:
     void OnTimerElapsed(wxTimerEvent &event);
     void OnSettingsClicked(wxCommandEvent &event);
     void OnShowNeighborsClicked(wxCommandEvent &event);
+    void OnRandomClicked(wxCommandEvent &event);
+    void OnRandomSeedClicked(wxCommandEvent &event);
+    // Helper functions
+    void ResizeGrid();
     void NextGeneration();
     void UpdateNeighbors();
     void UpdateStatusBar();

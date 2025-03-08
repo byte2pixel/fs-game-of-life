@@ -47,6 +47,15 @@ SettingsDialog::SettingsDialog(wxWindow* parent, const wxWindowID id, const wxSt
     gridColorSizer->Add(_gridColorCtrl, 1, wxALL | wxALIGN_CENTER_VERTICAL, 5);
     mainSizer->Add(gridColorSizer, 1, wxALL | wxEXPAND, 5);
 
+    const auto randomFillSizer = new wxBoxSizer(wxHORIZONTAL);
+    const auto randomFillLabel = new wxStaticText(this, wxID_ANY, wxT("Random Fill Percentage:"));
+    _randomFillCtrl = new wxSpinCtrl(this, wxID_ANY);
+    _randomFillCtrl->SetRange(1, 100);
+    randomFillSizer->Add(randomFillLabel, 1, wxALL | wxALIGN_CENTER_VERTICAL, 5);
+    randomFillSizer->Add(_randomFillCtrl, 1, wxALL | wxALIGN_CENTER_VERTICAL, 5);
+    mainSizer->Add(randomFillSizer, 1, wxALL | wxEXPAND, 5);
+
+
     const auto buttonSizer = CreateButtonSizer(wxOK | wxCANCEL);
     mainSizer->Add(buttonSizer, 1, wxALL | wxEXPAND, 5);
 
@@ -55,6 +64,7 @@ SettingsDialog::SettingsDialog(wxWindow* parent, const wxWindowID id, const wxSt
     _livingColorCtrl->SetColour(_settings->GetLivingColor());
     _deadColorCtrl->SetColour(_settings->GetDeadColor());
     _gridColorCtrl->SetColour(_settings->GetGridColor());
+    _randomFillCtrl->SetValue(_settings->RandomFillPercentage);
 
     this->SetSizer(mainSizer);
     mainSizer->Fit(this);
@@ -73,6 +83,7 @@ void SettingsDialog::OnSave(wxCommandEvent& event)
     _settings->SetLivingColor(_livingColorCtrl->GetColour());
     _settings->SetDeadColor(_deadColorCtrl->GetColour());
     _settings->SetGridColor(_gridColorCtrl->GetColour());
+    _settings->RandomFillPercentage = _randomFillCtrl->GetValue();
     _settings->SaveSettings("settings.txt");
     EndModal(wxID_OK);
 }

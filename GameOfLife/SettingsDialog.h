@@ -17,6 +17,7 @@ private:
     wxColourPickerCtrl* _livingColorCtrl;
     wxColourPickerCtrl* _deadColorCtrl;
     wxColourPickerCtrl* _gridColorCtrl;
+    wxSpinCtrl* _randomFillCtrl;
 
     void OnSave(wxCommandEvent& event);
     void OnCancel(wxCommandEvent& event);

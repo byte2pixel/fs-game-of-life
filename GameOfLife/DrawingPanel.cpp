@@ -79,11 +79,12 @@ void DrawingPanel::SetGridSize(const int gridSize)
     this->Refresh();
 }
 
+// ReSharper disable once CppMemberFunctionMayBeConst
+// ReSharper disable once CppParameterMayBeConstPtrOrRef
 /**
  * @brief Handle the mouse click event
  * @param event The event
  */
-// ReSharper disable once CppParameterMayBeConstPtrOrRef
 void DrawingPanel::OnMouseClick(wxMouseEvent& event)
 {
     int mouseX, mouseY;
@@ -97,6 +98,6 @@ void DrawingPanel::OnMouseClick(wxMouseEvent& event)
     if (col < _settings->GridSize && row < _settings->GridSize)
     {
         _grid[col][row] = !_grid[col][row];
-        dynamic_cast<MainWindow*>(GetParent())->UpdateUi(col, row);
+        dynamic_cast<MainWindow*>(GetParent())->SingleCellUpdated(col, row);
     }
 }

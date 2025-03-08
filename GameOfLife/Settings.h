@@ -10,6 +10,7 @@ struct Settings
     wxColour DeadCellColor = wxColour(255, 255, 255, 255);
     wxColour GridColor = wxColour(55, 55, 55, 255);
     bool ShowNeighbors = false;
+    int RandomFillPercentage = 25;
 
     void SetLivingColor(const wxColour& color)
     {
@@ -70,6 +71,7 @@ struct Settings
         file.AddLine(WriteColor(DeadCellColor));
         file.AddLine(WriteColor(GridColor));
         file.AddLine(wxString::Format(wxT("%i"), ShowNeighbors));
+        file.AddLine(wxString::Format(wxT("%i"), RandomFillPercentage));
 
         file.Write();
         file.Close();
@@ -108,6 +110,7 @@ struct Settings
             : GridColor = wxColour(55, 55, 55, 255);
 
         ShowNeighbors = wxAtoi(file.GetNextLine());
+        RandomFillPercentage = wxAtoi(file.GetNextLine());
 
         return true;
     }
