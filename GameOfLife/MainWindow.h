@@ -23,6 +23,7 @@ private:
     wxMenuItem* _showNeighborsMenuItem;
     DrawingPanel* _drawingPanel = nullptr;
     wxTimer* _timer;
+    std::string _fileSavePath;
     // Event handlers
     void OnSizeChanged(wxSizeEvent &event);
     void OnPlayClicked(wxCommandEvent &event);
@@ -34,10 +35,16 @@ private:
     void OnShowNeighborsClicked(wxCommandEvent &event);
     void OnRandomClicked(wxCommandEvent &event);
     void OnRandomSeedClicked(wxCommandEvent &event);
+    void OnFileNew(wxCommandEvent &event);
+    void OnFileOpen(wxCommandEvent &event);
+    void OnFileImport(wxCommandEvent &event);
+    void OnFileSave(wxCommandEvent &event);
+    void OnFileSaveAs(wxCommandEvent &event);
+    void OnFileExit(wxCommandEvent &event);
     // Helper functions
-    void ResizeGrid();
+    void ResizeGrid(int newSize);
     void NextGeneration();
-    void UpdateNeighbors();
+    void UpdateNeighborsAndLiving();
     void UpdateStatusBar();
     int GetLivingNeighbors(int x, int y);
 

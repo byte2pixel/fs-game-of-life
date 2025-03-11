@@ -1,5 +1,6 @@
 #pragma once
 #include <crtdbg.h>
+#include <fstream>
 #include <random>
 
 typedef std::vector<std::vector<bool>> Grid;
@@ -17,6 +18,13 @@ enum : uint16_t
     MENU_BAR_OPTIONS_RANDOM_SEED = 10102,
 
     MENU_BAR_VIEW_SHOW_NEIGHBORS = 10200,
+
+    MENU_BAR_FILE_NEW = 10300,
+    MENU_BAR_FILE_OPEN = 10301,
+    MENU_BAR_FILE_IMPORT = 10302,
+    MENU_BAR_FILE_SAVE = 10303,
+    MENU_BAR_FILE_SAVE_AS = 10304,
+    MENU_BAR_FILE_EXIT = 10305,
 
     TIMER_ID = 10900
 };
@@ -39,7 +47,7 @@ inline void MemoryLeakDetector()
 
         // Change this number to the line number the Output window shows you
         // to follow a memory leak. Put -1 to disable.
-        #define MEMORY_LEAK_LINE (-1)
+        #define MEMORY_LEAK_LINE (3196)
 
         _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
         _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG);
@@ -53,7 +61,6 @@ inline void MemoryLeakDetector()
  * see: "https://en.cppreference.com/w/cpp/numeric/random"
  * @param range1 - the minimum value
  * @param range2 - the maximum value
- * @param seed - the optional seed value uses random_device if not provided
  * @return a random number between min and max
  */
 static int RandomNumberGenerator(const int range1 = 1, const int range2 = 100)
@@ -68,4 +75,60 @@ static int RandomNumberGenerator(const int range1 = 1, const int range2 = 100)
     std::random_device rd;
     std::uniform_int_distribution<int> distribution(range1, range2);
     return distribution(rd);
+}
+
+/**
+ * @brief Read the plain text cell file
+ * @param filename The filename
+ * @return The grid
+ */
+static Grid ReadCellFile(const std::string& filename)
+{
+    Grid grid;
+    std::ifstream file(filename);
+    if (file.is_open())
+    {
+        std::string line;
+        int maxLineLength = 0;
+        while (std::getline(file, line))
+        {
+            maxLineLength = std::max(maxLineLength, static_cast<int>(line.size()));
+            if (line[0] == '!') continue;
+            std::vector<bool> row;
+            for (const char& c : line)
+            {
+                row.push_back(c == '1');
+            }
+            grid.push_back(row);
+        }
+        file.close();
+        for (std::vector<bool>& row : grid)
+        {
+            row.resize(maxLineLength, false);
+        }
+    }
+    return grid;
+}
+
+/**
+ * @brief Write the plain text cell file
+ * @param filename The filename
+ * @param grid The grid to write
+ */
+static void WriteCellFile(const std::string& filename, const Grid& grid)
+{
+    std::ofstream file(filename);
+    if (file.is_open())
+    {
+        file << "!This grid is " << grid.size() << " by " << grid.size() << '\n';
+        for (const std::vector<bool>& row : grid)
+        {
+            for (const bool cell : row)
+            {
+                file << (cell ? '1' : '0');
+            }
+            file << '\n';
+        }
+        file.close();
+    }
 }

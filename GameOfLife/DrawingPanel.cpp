@@ -40,12 +40,12 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
     gc->SetFont(wxFontInfo(10), *wxRED);
 
 
-    const double size = _settings->GridSize;
+    const double size = static_cast<double>(_grid.size());
     const double width = GetSize().GetWidth() / size;
     const double height = GetSize().GetHeight() / size;
-    for (int i = 0; i < _settings->GridSize; i++)
+    for (int i = 0; i < size; i++)
     {
-        for (int j = 0; j < _settings->GridSize; j++)
+        for (int j = 0; j < size; j++)
         {
             const double x = i * width;
             const double y = j * height;
@@ -70,15 +70,6 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
     delete gc;
 }
 
-/**
- * @brief Set the grid size
- * @param gridSize The grid size
- */
-void DrawingPanel::SetGridSize(const int gridSize)
-{
-    this->Refresh();
-}
-
 // ReSharper disable once CppMemberFunctionMayBeConst
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
 /**
@@ -89,13 +80,14 @@ void DrawingPanel::OnMouseClick(wxMouseEvent& event)
 {
     int mouseX, mouseY;
     event.GetPosition(&mouseX, &mouseY);
-    const double width = static_cast<double>(GetSize().GetWidth()) / _settings->GridSize;
-    const double height = static_cast<double>(GetSize().GetHeight()) / _settings->GridSize;
+    const int size = static_cast<int>(_grid.size());
+    const double width = static_cast<double>(GetSize().GetWidth()) / size;
+    const double height = static_cast<double>(GetSize().GetHeight()) / size;
 
     const int col = static_cast<int>(mouseX / width);
     const int row = static_cast<int>(mouseY / height);
 
-    if (col < _settings->GridSize && row < _settings->GridSize)
+    if (col < size && row < size)
     {
         _grid[col][row] = !_grid[col][row];
         dynamic_cast<MainWindow*>(GetParent())->SingleCellUpdated(col, row);

@@ -14,6 +14,12 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(TOOLBAR_PAUSE_BTN, MainWindow::OnPauseClicked)
     EVT_MENU(TOOLBAR_NEXT_BTN, MainWindow::OnNextClicked)
     EVT_MENU(TOOLBAR_CLEAR_BTN, MainWindow::OnClearClicked)
+    EVT_MENU(MENU_BAR_FILE_NEW, MainWindow::OnFileNew)
+    EVT_MENU(MENU_BAR_FILE_OPEN, MainWindow::OnFileOpen)
+    EVT_MENU(MENU_BAR_FILE_IMPORT, MainWindow::OnFileImport)
+    EVT_MENU(MENU_BAR_FILE_SAVE, MainWindow::OnFileSave)
+    EVT_MENU(MENU_BAR_FILE_SAVE_AS, MainWindow::OnFileSaveAs)
+    EVT_MENU(MENU_BAR_FILE_EXIT, MainWindow::OnFileExit)
     EVT_MENU(MENU_BAR_OPTIONS_SETTINGS, MainWindow::OnSettingsClicked)
     EVT_MENU(MENU_BAR_VIEW_SHOW_NEIGHBORS, MainWindow::OnShowNeighborsClicked)
     EVT_MENU(MENU_BAR_OPTIONS_RANDOM, MainWindow::OnRandomClicked)
@@ -44,6 +50,19 @@ MainWindow::~MainWindow()
 void MainWindow::Initialize()
 {
     wxMenuBar* menuBar = new wxMenuBar();
+
+    wxMenu* fileMenu = new wxMenu();
+    fileMenu->Append(MENU_BAR_FILE_NEW, "New");
+    fileMenu->Append(MENU_BAR_FILE_OPEN, "Open");
+    fileMenu->Append(MENU_BAR_FILE_IMPORT, "Import");
+    fileMenu->AppendSeparator();
+    fileMenu->Append(MENU_BAR_FILE_SAVE, "Save");
+    fileMenu->Append(MENU_BAR_FILE_SAVE_AS, "Save As");
+    fileMenu->AppendSeparator();
+    fileMenu->Append(MENU_BAR_FILE_EXIT, "Exit");
+    menuBar->Append(fileMenu, "File");
+
+
     wxMenu* optionsMenu = new wxMenu();
     optionsMenu->Append(MENU_BAR_OPTIONS_SETTINGS, "Settings");
     optionsMenu->Append(MENU_BAR_OPTIONS_RANDOM, "Random");
@@ -71,13 +90,13 @@ void MainWindow::Initialize()
     const wxBitmap nextIcon(next_xpm);
     const wxBitmap trashIcon(trash_xpm);
 
-    _toolBar->AddTool(TOOLBAR_PLAY_BTN, "Play", playIcon);
-    _toolBar->AddTool(TOOLBAR_PAUSE_BTN, "Pause", pauseIcon);
-    _toolBar->AddTool(TOOLBAR_NEXT_BTN, "Next", nextIcon);
-    _toolBar->AddTool(TOOLBAR_CLEAR_BTN, "Clear", trashIcon);
+    _toolBar->AddTool(TOOLBAR_PLAY_BTN, "Play", playIcon, "Play the generations");
+    _toolBar->AddTool(TOOLBAR_PAUSE_BTN, "Pause", pauseIcon, "Pause the generations");
+    _toolBar->AddTool(TOOLBAR_NEXT_BTN, "Next", nextIcon, "Move to the next generation");
+    _toolBar->AddTool(TOOLBAR_CLEAR_BTN, "Clear", trashIcon, "Clear the grid");
     _toolBar->Realize();
 
-    ResizeGrid();
+    ResizeGrid(_settings.GridSize);
 
     _statusBar = this->CreateStatusBar(1, wxSTB_DEFAULT_STYLE, wxID_ANY, "Status");
     UpdateStatusBar();
@@ -91,7 +110,7 @@ void MainWindow::SingleCellUpdated(int x, int y)
 {
     _livingCells += _grid[x][y] ? 1 : -1;
     UpdateStatusBar();
-    UpdateNeighbors();
+    UpdateNeighborsAndLiving();
     Refresh();
 }
 
@@ -143,9 +162,9 @@ void MainWindow::OnClearClicked(wxCommandEvent& event)
     _generations = 0;
     _livingCells = 0;
 
-    for (int x = 0; x < _settings.GridSize; x++)
+    for (int x = 0; x < _grid.size(); x++)
     {
-        for (int y = 0; y < _settings.GridSize; y++)
+        for (int y = 0; y < _grid.size(); y++)
         {
             _grid[x][y] = false;
             _neighbors[x][y] = 0;
@@ -174,7 +193,7 @@ void MainWindow::OnSettingsClicked(wxCommandEvent& event)
     SettingsDialog dialog(this, wxID_ANY, "Settings", &_settings);
     if (dialog.ShowModal() == wxID_OK)
     {
-        ResizeGrid();
+        ResizeGrid(_settings.GridSize);
         Refresh();
     }
 }
@@ -195,6 +214,7 @@ void MainWindow::OnShowNeighborsClicked(wxCommandEvent& event)
  */
 void MainWindow::OnRandomClicked(wxCommandEvent& event)
 {
+    ResizeGrid(_settings.GridSize);
     for (int x = 0; x < _settings.GridSize; x++)
     {
         for (int y = 0; y < _settings.GridSize; y++)
@@ -204,7 +224,7 @@ void MainWindow::OnRandomClicked(wxCommandEvent& event)
             _livingCells += isLiving;
         }
     }
-    UpdateNeighbors();
+    UpdateNeighborsAndLiving();
     UpdateStatusBar();
     Refresh();
 }
@@ -219,6 +239,7 @@ void MainWindow::OnRandomSeedClicked(wxCommandEvent& event)
     unsigned int seed = wxGetNumberFromUser("Enter a seed value", "Seed", "Seed", 0, 0, LONG_MAX, this);
     std::mt19937 generator(seed);
     std::uniform_int_distribution<int> distribution(0, 1);
+    ResizeGrid(_settings.GridSize);
     for (int x = 0; x < _settings.GridSize; x++)
     {
         for (int y = 0; y < _settings.GridSize; y++)
@@ -229,9 +250,87 @@ void MainWindow::OnRandomSeedClicked(wxCommandEvent& event)
             _livingCells += isLiving;
         }
     }
-    UpdateNeighbors();
+    UpdateNeighborsAndLiving();
     UpdateStatusBar();
     Refresh();
+}
+
+/**
+ * @brief Handle the new file event
+ * @param event The event
+ */
+void MainWindow::OnFileNew(wxCommandEvent& event)
+{
+    OnClearClicked(event);
+    _fileSavePath.clear();
+}
+
+/**
+ * @brief Handle the open file event
+ * @param event The event
+ */
+void MainWindow::OnFileOpen(wxCommandEvent& event)
+{
+    wxFileDialog* openFileDialog = new wxFileDialog(this, "Open File", "", "", "Cell files (*.cell)|*.cell", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (openFileDialog->ShowModal() == wxID_OK)
+    {
+        std::string filename = openFileDialog->GetPath().ToStdString();
+        Grid newGrid = ReadCellFile(filename);
+        _grid = newGrid;
+        ResizeGrid(newGrid.size());
+        UpdateNeighborsAndLiving();
+        UpdateStatusBar();
+        Refresh();
+    }
+}
+
+/**
+ * @brief Handle the import file event
+ * @param event The event
+ */
+void MainWindow::OnFileImport(wxCommandEvent& event)
+{
+
+}
+
+/**
+ * @brief Handle the open file event
+ * @param event The event
+ */
+void MainWindow::OnFileSave(wxCommandEvent& event)
+{
+    if (_fileSavePath.empty())
+    {
+        OnFileSaveAs(event);
+    }
+    else
+    {
+        WriteCellFile(_fileSavePath, _grid);
+    }
+}
+
+/**
+ * @brief Handle the import file event
+ * @param event The event
+ */
+void MainWindow::OnFileSaveAs(wxCommandEvent& event)
+{
+    wxFileDialog* saveFileDialog = new wxFileDialog(this, "Save File", "", "", "Cell files (*.cell)|*.cell", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+    if (saveFileDialog->ShowModal() == wxID_OK)
+    {
+        _fileSavePath = saveFileDialog->GetPath().ToStdString();
+        WriteCellFile(_fileSavePath, _grid);
+    }
+}
+
+
+/**
+ * @brief Handle the exit event
+ * @param event The event
+ */
+void MainWindow::OnFileExit(wxCommandEvent& event)
+{
+    Close();
 }
 
 
@@ -240,16 +339,15 @@ void MainWindow::OnRandomSeedClicked(wxCommandEvent& event)
 /**
  * @brief Resize the grid
  */
-void MainWindow::ResizeGrid()
+void MainWindow::ResizeGrid(int newSize)
 {
-    _neighbors.resize(_settings.GridSize);
-    _grid.resize(_settings.GridSize);
-    for (int x = 0; x < _settings.GridSize; x++)
+    _neighbors.resize(newSize);
+    _grid.resize(newSize);
+    for (int x = 0; x < newSize; x++)
     {
-        _neighbors[x].resize(_settings.GridSize);
-        _grid[x].resize(_settings.GridSize, false);
+        _neighbors[x].resize(newSize);
+        _grid[x].resize(newSize, false);
     }
-    _drawingPanel->SetGridSize(_settings.GridSize);
 }
 
 /**
@@ -258,10 +356,10 @@ void MainWindow::ResizeGrid()
 void MainWindow::NextGeneration()
 {
     Grid sandbox = _grid;
-    _livingCells = 0;
-    for (int x = 0; x < _settings.GridSize; x++)
+    int size = _grid.size();
+    for (int x = 0; x < size; x++)
     {
-        for (int y = 0; y < _settings.GridSize; y++)
+        for (int y = 0; y < size; y++)
         {
             const int livingNeighbors = GetLivingNeighbors(x, y);
             if (_grid[x][y])
@@ -271,35 +369,38 @@ void MainWindow::NextGeneration()
                     sandbox[x][y] = false;
                     continue;
                 }
-                _livingCells++;
             }
             else
             {
                 if (livingNeighbors == 3)
                 {
                     sandbox[x][y] = true;
-                    _livingCells++;
                 }
             }
         }
     }
-    UpdateNeighbors();
     _grid.swap(sandbox);
     _generations++;
+    UpdateNeighborsAndLiving();
     UpdateStatusBar();
     Refresh();
 }
 
 /**
- * @brief Update the neighbors counts
+ * @brief Update the neighbors and living cells
  */
-void MainWindow::UpdateNeighbors()
+void MainWindow::UpdateNeighborsAndLiving()
 {
-    for (int x = 0; x < _settings.GridSize; x++)
+    _livingCells = 0;
+    for (int x = 0; x < _grid.size(); x++)
     {
-        for (int y = 0; y < _settings.GridSize; y++)
+        for (int y = 0; y < _grid.size(); y++)
         {
             _neighbors[x][y] = GetLivingNeighbors(x, y);
+            if (_grid[x][y])
+            {
+                _livingCells++;
+            }
         }
     }
 }
@@ -335,7 +436,7 @@ int MainWindow::GetLivingNeighbors(const int x, const int y)
             const int col = x + i;
             const int row = y + j;
 
-            if (col < 0 || col >= _settings.GridSize || row < 0 || row >= _settings.GridSize)
+            if (col < 0 || col >= _grid.size() || row < 0 || row >= _grid.size())
             {
                 continue; // ignore out of bounds
             }
