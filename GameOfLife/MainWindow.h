@@ -21,6 +21,8 @@ private:
     wxToolBar* _toolBar;
     wxStatusBar* _statusBar;
     wxMenuItem* _showNeighborsMenuItem;
+    wxMenuItem* _gridFinite;
+    wxMenuItem* _gridToroidal;
     DrawingPanel* _drawingPanel = nullptr;
     wxTimer* _timer;
     std::string _fileSavePath;
@@ -42,6 +44,8 @@ private:
     void OnFileSaveAs(wxCommandEvent &event);
     void OnFileExit(wxCommandEvent &event);
     void OnToolbarEnter(wxCommandEvent &event);
+    void OnGridFinite(wxCommandEvent &event);
+    void OnGridToroidal(wxCommandEvent &event);
     // Helper functions
     void ResizeGrid(int newSize);
     void NextGeneration();

@@ -25,6 +25,8 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(MENU_BAR_VIEW_SHOW_NEIGHBORS, MainWindow::OnShowNeighborsClicked)
     EVT_MENU(MENU_BAR_OPTIONS_RANDOM, MainWindow::OnRandomClicked)
     EVT_MENU(MENU_BAR_OPTIONS_RANDOM_SEED, MainWindow::OnRandomSeedClicked)
+    EVT_MENU(MENU_BAR_OPTIONS_GRID_FINITE, MainWindow::OnGridFinite)
+    EVT_MENU(MENU_BAR_OPTIONS_GRID_TOROIDAL, MainWindow::OnGridToroidal)
     EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
 wxEND_EVENT_TABLE()
 
@@ -66,6 +68,7 @@ void MainWindow::Initialize()
 
     wxMenu* optionsMenu = new wxMenu();
     optionsMenu->Append(MENU_BAR_OPTIONS_SETTINGS, "Settings");
+    optionsMenu->AppendSeparator();
     optionsMenu->Append(MENU_BAR_OPTIONS_RANDOM, "Random");
     optionsMenu->Append(MENU_BAR_OPTIONS_RANDOM_SEED, "Random Seed");
     menuBar->Append(optionsMenu, "Options");
@@ -78,8 +81,25 @@ void MainWindow::Initialize()
         "Shows how many neighbors are alive.",
         wxITEM_CHECK);
     viewMenu->Append(_showNeighborsMenuItem);
+    viewMenu->AppendSeparator();
+    _gridFinite = new wxMenuItem(
+        viewMenu,
+        MENU_BAR_OPTIONS_GRID_FINITE,
+        "Finite Grid",
+        "Grid is finite and has boundaries.",
+        wxITEM_RADIO);
+    _gridToroidal = new wxMenuItem(
+        viewMenu,
+        MENU_BAR_OPTIONS_GRID_TOROIDAL,
+        "Toroidal Grid",
+        "Grid wraps around horizontally and vertically.",
+        wxITEM_RADIO);
+    viewMenu->Append(_gridFinite);
+    viewMenu->Append(_gridToroidal);
     menuBar->Append(viewMenu, "View");
 
+    _gridFinite->Check(_settings.GridType == FINITE);
+    _gridToroidal->Check(_settings.GridType == TOROIDAL);
     _showNeighborsMenuItem->Check(_settings.ShowNeighbors);
 
     SetMenuBar(menuBar);
@@ -342,6 +362,20 @@ void MainWindow::OnToolbarEnter(wxCommandEvent& event)
     }
 }
 
+void MainWindow::OnGridFinite(wxCommandEvent& event)
+{
+    _settings.GridType = FINITE;
+    UpdateNeighborsAndLiving();
+    Refresh();
+}
+
+void MainWindow::OnGridToroidal(wxCommandEvent& event)
+{
+    _settings.GridType = TOROIDAL;
+    UpdateNeighborsAndLiving();
+    Refresh();
+}
+
 
 // Helper functions
 
@@ -442,12 +476,21 @@ int MainWindow::GetLivingNeighbors(const int x, const int y)
                 continue; // ignore self
             }
 
-            const int col = x + i;
-            const int row = y + j;
+            int col = x + i;
+            int row = y + j;
 
-            if (col < 0 || col >= _grid.size() || row < 0 || row >= _grid.size())
+            if (_settings.GridType == FINITE)
             {
-                continue; // ignore out of bounds
+                if (col < 0 || col >= _grid.size() || row < 0 || row >= _grid.size())
+                {
+                    continue; // ignore out of bounds
+                }
+            }
+            else
+            {
+                // adjust for toroidal grid
+                col = (col + _grid.size()) % _grid.size();
+                row = (row + _grid.size()) % _grid.size();
             }
 
             if (_grid[col][row])

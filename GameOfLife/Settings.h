@@ -2,6 +2,8 @@
 #include <wx/wx.h>
 #include <wx/textfile.h>
 
+#include "utility.h"
+
 struct Settings
 {
     int GridSize = 15;
@@ -11,6 +13,7 @@ struct Settings
     wxColour GridColor = wxColour(55, 55, 55, 255);
     bool ShowNeighbors = false;
     int RandomFillPercentage = 25;
+    GRID_TYPE GridType = FINITE;
 
     void SetLivingColor(const wxColour& color)
     {
@@ -72,6 +75,7 @@ struct Settings
         file.AddLine(WriteColor(GridColor));
         file.AddLine(wxString::Format(wxT("%i"), ShowNeighbors));
         file.AddLine(wxString::Format(wxT("%i"), RandomFillPercentage));
+        file.AddLine(wxString::Format(wxT("%i"), GridType));
 
         file.Write();
         file.Close();
@@ -111,6 +115,11 @@ struct Settings
 
         ShowNeighbors = wxAtoi(file.GetNextLine());
         RandomFillPercentage = wxAtoi(file.GetNextLine());
+        GridType = static_cast<GRID_TYPE>(wxAtoi(file.GetNextLine()));
+        if (GridType > TOROIDAL)
+        {
+            GridType = FINITE;
+        }
 
         return true;
     }
