@@ -20,6 +20,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(MENU_BAR_FILE_SAVE, MainWindow::OnFileSave)
     EVT_MENU(MENU_BAR_FILE_SAVE_AS, MainWindow::OnFileSaveAs)
     EVT_MENU(MENU_BAR_FILE_EXIT, MainWindow::OnFileExit)
+    EVT_TOOL_ENTER(TOOLBAR_ID, MainWindow::OnToolbarEnter)
     EVT_MENU(MENU_BAR_OPTIONS_SETTINGS, MainWindow::OnSettingsClicked)
     EVT_MENU(MENU_BAR_VIEW_SHOW_NEIGHBORS, MainWindow::OnShowNeighborsClicked)
     EVT_MENU(MENU_BAR_OPTIONS_RANDOM, MainWindow::OnRandomClicked)
@@ -83,7 +84,7 @@ void MainWindow::Initialize()
 
     SetMenuBar(menuBar);
 
-    _toolBar = this->CreateToolBar(wxTB_TOP, wxID_ANY, "Toolbar");
+    _toolBar = this->CreateToolBar(wxTB_TOP, TOOLBAR_ID, "Toolbar");
 
     const wxBitmap playIcon(play_xpm);
     const wxBitmap pauseIcon(pause_xpm);
@@ -331,6 +332,14 @@ void MainWindow::OnFileSaveAs(wxCommandEvent& event)
 void MainWindow::OnFileExit(wxCommandEvent& event)
 {
     Close();
+}
+
+void MainWindow::OnToolbarEnter(wxCommandEvent& event)
+{
+    if (event.GetInt() == -1)
+    {
+        UpdateStatusBar();
+    }
 }
 
 

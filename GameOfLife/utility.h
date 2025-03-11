@@ -8,10 +8,11 @@ typedef std::vector<std::vector<int>> Neighbors;
 
 enum : uint16_t
 {
-    TOOLBAR_PLAY_BTN = 10000,
-    TOOLBAR_PAUSE_BTN = 10001,
-    TOOLBAR_NEXT_BTN = 10002,
-    TOOLBAR_CLEAR_BTN = 10003,
+    TOOLBAR_ID = 10000,
+    TOOLBAR_PLAY_BTN = 10001,
+    TOOLBAR_PAUSE_BTN = 10002,
+    TOOLBAR_NEXT_BTN = 10003,
+    TOOLBAR_CLEAR_BTN = 10004,
 
     MENU_BAR_OPTIONS_SETTINGS = 10100,
     MENU_BAR_OPTIONS_RANDOM = 10101,
@@ -47,7 +48,7 @@ inline void MemoryLeakDetector()
 
         // Change this number to the line number the Output window shows you
         // to follow a memory leak. Put -1 to disable.
-        #define MEMORY_LEAK_LINE (3196)
+        #define MEMORY_LEAK_LINE (-1)
 
         _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
         _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG);

@@ -41,6 +41,7 @@ private:
     void OnFileSave(wxCommandEvent &event);
     void OnFileSaveAs(wxCommandEvent &event);
     void OnFileExit(wxCommandEvent &event);
+    void OnToolbarEnter(wxCommandEvent &event);
     // Helper functions
     void ResizeGrid(int newSize);
     void NextGeneration();
