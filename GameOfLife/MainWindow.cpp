@@ -382,6 +382,7 @@ void MainWindow::OnGridToroidal(wxCommandEvent& event)
 void MainWindow::OnResetSettings(wxCommandEvent& event)
 {
     _settings.ResetSettings();
+    _settings.SaveSettings("settings.txt");
     _gridFinite->Check(true);
     ResizeGrid(_settings.GridSize);
     UpdateNeighborsAndLiving();
