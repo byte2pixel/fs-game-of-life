@@ -46,6 +46,7 @@ private:
     void OnToolbarEnter(wxCommandEvent &event);
     void OnGridFinite(wxCommandEvent &event);
     void OnGridToroidal(wxCommandEvent &event);
+    void OnResetSettings(wxCommandEvent &event);
     // Helper functions
     void ResizeGrid(int newSize);
     void NextGeneration();

@@ -123,4 +123,16 @@ struct Settings
 
         return true;
     }
+
+    void ResetSettings()
+    {
+        GridSize = 15;
+        TimerInterval = 50;
+        LivingCellColor = wxColour(128, 128, 128, 255);
+        DeadCellColor = wxColour(255, 255, 255, 255);
+        GridColor = wxColour(55, 55, 55, 255);
+        ShowNeighbors = false;
+        RandomFillPercentage = 25;
+        GridType = FINITE;
+    }
 };

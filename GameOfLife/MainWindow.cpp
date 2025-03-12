@@ -27,6 +27,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(MENU_BAR_OPTIONS_RANDOM_SEED, MainWindow::OnRandomSeedClicked)
     EVT_MENU(MENU_BAR_OPTIONS_GRID_FINITE, MainWindow::OnGridFinite)
     EVT_MENU(MENU_BAR_OPTIONS_GRID_TOROIDAL, MainWindow::OnGridToroidal)
+    EVT_MENU(MENU_BAR_OPTIONS_RESET_SETTINGS, MainWindow::OnResetSettings)
     EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
 wxEND_EVENT_TABLE()
 
@@ -68,6 +69,7 @@ void MainWindow::Initialize()
 
     wxMenu* optionsMenu = new wxMenu();
     optionsMenu->Append(MENU_BAR_OPTIONS_SETTINGS, "Settings");
+    optionsMenu->Append(MENU_BAR_OPTIONS_RESET_SETTINGS, "Reset Settings");
     optionsMenu->AppendSeparator();
     optionsMenu->Append(MENU_BAR_OPTIONS_RANDOM, "Random");
     optionsMenu->Append(MENU_BAR_OPTIONS_RANDOM_SEED, "Random Seed");
@@ -227,6 +229,7 @@ void MainWindow::OnShowNeighborsClicked(wxCommandEvent& event)
 {
     _settings.ShowNeighbors = _showNeighborsMenuItem->IsChecked();
     _showNeighborsMenuItem->Check(_settings.ShowNeighbors);
+    Refresh();
 }
 
 /**
@@ -375,6 +378,17 @@ void MainWindow::OnGridToroidal(wxCommandEvent& event)
     UpdateNeighborsAndLiving();
     Refresh();
 }
+
+void MainWindow::OnResetSettings(wxCommandEvent& event)
+{
+    _settings.ResetSettings();
+    _gridFinite->Check(true);
+    ResizeGrid(_settings.GridSize);
+    UpdateNeighborsAndLiving();
+    UpdateStatusBar();
+    Refresh();
+}
+
 
 
 // Helper functions
