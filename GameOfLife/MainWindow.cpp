@@ -314,7 +314,25 @@ void MainWindow::OnFileOpen(wxCommandEvent& event)
  */
 void MainWindow::OnFileImport(wxCommandEvent& event)
 {
-
+    wxFileDialog* importFileDialog = new wxFileDialog(this, "Import File", "", "", "Cell files (*.cells)|*.cells", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (importFileDialog->ShowModal() == wxID_OK)
+    {
+        std::string filename = importFileDialog->GetPath().ToStdString();
+        Grid newGrid = ReadCellFile(filename);
+        for (int x = 0; x < newGrid.size(); x++)
+        {
+            for (int y = 0; y < newGrid.size(); y++)
+            {
+                if (x < _grid.size() && y < _grid.size())
+                {
+                    _grid[x][y] = newGrid[x][y];
+                }
+            }
+        }
+        UpdateNeighborsAndLiving();
+        UpdateStatusBar();
+        Refresh();
+    }
 }
 
 /**
