@@ -295,7 +295,7 @@ void MainWindow::OnFileNew(wxCommandEvent& event)
  */
 void MainWindow::OnFileOpen(wxCommandEvent& event)
 {
-    wxFileDialog* openFileDialog = new wxFileDialog(this, "Open File", "", "", "Cell files (*.cell)|*.cell", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    wxFileDialog* openFileDialog = new wxFileDialog(this, "Open File", "", "", "Cell files (*.cells)|*.cells", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
     if (openFileDialog->ShowModal() == wxID_OK)
     {
         std::string filename = openFileDialog->GetPath().ToStdString();
@@ -339,7 +339,7 @@ void MainWindow::OnFileSave(wxCommandEvent& event)
  */
 void MainWindow::OnFileSaveAs(wxCommandEvent& event)
 {
-    wxFileDialog* saveFileDialog = new wxFileDialog(this, "Save File", "", "", "Cell files (*.cell)|*.cell", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+    wxFileDialog* saveFileDialog = new wxFileDialog(this, "Save File", "", "", "Cell files (*.cells)|*.cells", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
     if (saveFileDialog->ShowModal() == wxID_OK)
     {
         _fileSavePath = saveFileDialog->GetPath().ToStdString();

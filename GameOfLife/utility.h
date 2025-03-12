@@ -94,29 +94,44 @@ static int RandomNumberGenerator(const int range1 = 1, const int range2 = 100)
  */
 static Grid ReadCellFile(const std::string& filename)
 {
-    Grid grid;
+    std::vector<std::string> lines;
     std::ifstream file(filename);
-    if (file.is_open())
+
+    if (!file.is_open())
+        return {};
+
+    std::string line;
+    while (std::getline(file, line))
     {
-        std::string line;
-        int maxLineLength = 0;
-        while (std::getline(file, line))
+        if (!line.empty() && line[0] != '!')
+            lines.push_back(line);
+    }
+    file.close();
+
+    // Get dimensions and create grid
+    const int height = static_cast<int>(lines.size());
+
+    if (height == 0)
+        return {};
+
+    // find the longest line and use that as the width
+    int width = 0;
+    for (const auto& l : lines)
+    {
+        width = std::max(width, static_cast<int>(l.size()));
+    }
+
+    Grid grid(width, std::vector<bool>(height, false));
+
+    // Fill the grid with data from file
+    for (int y = 0; y < height; y++)
+    {
+        for (int x = 0; x < std::min(width, static_cast<int>(lines[y].size())); x++)
         {
-            maxLineLength = std::max(maxLineLength, static_cast<int>(line.size()));
-            if (line[0] == '!') continue;
-            std::vector<bool> row;
-            for (const char& c : line)
-            {
-                row.push_back(c == '1');
-            }
-            grid.push_back(row);
-        }
-        file.close();
-        for (std::vector<bool>& row : grid)
-        {
-            row.resize(maxLineLength, false);
+            grid[x][y] = (lines[y][x] == '*' || lines[y][x] == 'O');
         }
     }
+
     return grid;
 }
 
@@ -128,17 +143,22 @@ static Grid ReadCellFile(const std::string& filename)
 static void WriteCellFile(const std::string& filename, const Grid& grid)
 {
     std::ofstream file(filename);
-    if (file.is_open())
+    if (!file.is_open())
+        return;
+
+    const int width = static_cast<int>(grid.size());
+    const int height = width > 0 ? static_cast<int>(grid[0].size()) : 0;
+
+    file << "!This grid is " << width << " by " << height << '\n';
+
+    // Write each row
+    for (int y = 0; y < height; y++)
     {
-        file << "!This grid is " << grid.size() << " by " << grid.size() << '\n';
-        for (const std::vector<bool>& row : grid)
+        for (int x = 0; x < width; x++)
         {
-            for (const bool cell : row)
-            {
-                file << (cell ? '1' : '0');
-            }
-            file << '\n';
+            file << (grid[x][y] ? '*' : '.');
         }
-        file.close();
+        file << '\n';
     }
+    file.close();
 }
