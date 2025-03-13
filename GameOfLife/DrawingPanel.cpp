@@ -35,20 +35,32 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
         return;
     }
 
-    gc->SetPen(_settings->GetGridColor());
+    gc->SetPen(
+        _settings->ShowGrid
+            ? wxPen(_settings->GetGridColor(), 1)
+            : *wxTRANSPARENT_PEN
+    );
 
-    gc->SetFont(wxFontInfo(10), *wxRED);
+    gc->SetFont(wxFontInfo(12), *wxRED);
 
+    const int size = static_cast<int>(_grid.size());
+    const int totalWidth = GetSize().GetWidth();
+    const int totalHeight = GetSize().GetHeight();
+    const int baseWidth = totalWidth / size;
+    const int baseHeight = totalHeight / size;
+    const int extraWidth = totalWidth % size;
+    const int extraHeight = totalHeight % size;
 
-    const double size = static_cast<double>(_grid.size());
-    const double width = GetSize().GetWidth() / size;
-    const double height = GetSize().GetHeight() / size;
     for (int i = 0; i < size; i++)
     {
         for (int j = 0; j < size; j++)
         {
-            const double x = i * width;
-            const double y = j * height;
+            // make it pixel perfect
+            const int x = i * baseWidth + std::min(i, extraWidth);
+            const int y = j * baseHeight + std::min(j, extraHeight);
+            const int rectWidth = baseWidth + (i < extraWidth ? 1 : 0);
+            const int rectHeight = baseHeight + (j < extraHeight ? 1 : 0);
+
             if (_grid[i][j])
             {
                 gc->SetBrush(_settings->GetLivingColor());
@@ -57,13 +69,13 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
             {
                 gc->SetBrush(_settings->GetDeadColor());
             }
-            gc->DrawRectangle(x, y, width, height);
+            gc->DrawRectangle(x, y, rectWidth, rectHeight);
             if (_settings->ShowNeighbors && _neighbors[i][j] > 0)
             {
                 const wxString neighborText = wxString::Format("%d", _neighbors[i][j]);
                 double textWidth, textHeight;
                 gc->GetTextExtent(neighborText, &textWidth, &textHeight);
-                gc->DrawText(neighborText, x + (width - textWidth) / 2, y + (height - textHeight) / 2);
+                gc->DrawText(neighborText, x + (rectWidth - textWidth) / 2, y + (rectHeight - textHeight) / 2);
             }
         }
     }

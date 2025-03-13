@@ -14,6 +14,7 @@ struct Settings
     bool ShowNeighbors = false;
     int RandomFillPercentage = 25;
     GRID_TYPE GridType = FINITE;
+    bool ShowGrid = true;
 
     void SetLivingColor(const wxColour& color)
     {
@@ -76,6 +77,7 @@ struct Settings
         file.AddLine(wxString::Format(wxT("%i"), ShowNeighbors));
         file.AddLine(wxString::Format(wxT("%i"), RandomFillPercentage));
         file.AddLine(wxString::Format(wxT("%i"), GridType));
+        file.AddLine(wxString::Format(wxT("%i"), ShowGrid));
 
         file.Write();
         file.Close();
@@ -120,6 +122,8 @@ struct Settings
         {
             GridType = FINITE;
         }
+        const auto nextLine = file.GetNextLine();
+        ShowGrid = nextLine.empty() ? true : wxAtoi(nextLine);
 
         return true;
     }
@@ -134,5 +138,6 @@ struct Settings
         ShowNeighbors = false;
         RandomFillPercentage = 25;
         GridType = FINITE;
+        ShowGrid = true;
     }
 };

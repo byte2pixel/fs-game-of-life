@@ -25,9 +25,10 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(MENU_BAR_VIEW_SHOW_NEIGHBORS, MainWindow::OnShowNeighborsClicked)
     EVT_MENU(MENU_BAR_OPTIONS_RANDOM, MainWindow::OnRandomClicked)
     EVT_MENU(MENU_BAR_OPTIONS_RANDOM_SEED, MainWindow::OnRandomSeedClicked)
-    EVT_MENU(MENU_BAR_OPTIONS_GRID_FINITE, MainWindow::OnGridFinite)
-    EVT_MENU(MENU_BAR_OPTIONS_GRID_TOROIDAL, MainWindow::OnGridToroidal)
+    EVT_MENU(MENU_BAR_VIEW_GRID_FINITE, MainWindow::OnGridFinite)
+    EVT_MENU(MENU_BAR_VIEW_GRID_TOROIDAL, MainWindow::OnGridToroidal)
     EVT_MENU(MENU_BAR_OPTIONS_RESET_SETTINGS, MainWindow::OnResetSettings)
+    EVT_MENU(MENU_BAR_VIEW_SHOW_GRID, MainWindow::OnShowGridClicked)
     EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
 wxEND_EVENT_TABLE()
 
@@ -82,26 +83,34 @@ void MainWindow::Initialize()
         "Show Neighbors",
         "Shows how many neighbors are alive.",
         wxITEM_CHECK);
-    viewMenu->Append(_showNeighborsMenuItem);
-    viewMenu->AppendSeparator();
-    _gridFinite = new wxMenuItem(
+    _gridFiniteMenuItem = new wxMenuItem(
         viewMenu,
-        MENU_BAR_OPTIONS_GRID_FINITE,
+        MENU_BAR_VIEW_GRID_FINITE,
         "Finite Grid",
         "Grid is finite and has boundaries.",
         wxITEM_RADIO);
-    _gridToroidal = new wxMenuItem(
+    _gridToroidalMenuItem = new wxMenuItem(
         viewMenu,
-        MENU_BAR_OPTIONS_GRID_TOROIDAL,
+        MENU_BAR_VIEW_GRID_TOROIDAL,
         "Toroidal Grid",
         "Grid wraps around horizontally and vertically.",
         wxITEM_RADIO);
-    viewMenu->Append(_gridFinite);
-    viewMenu->Append(_gridToroidal);
+    _showGridMenuItem = new wxMenuItem(
+        viewMenu,
+        MENU_BAR_VIEW_SHOW_GRID,
+        "Show Grid",
+        "Show the grid lines.",
+        wxITEM_CHECK);
+    viewMenu->Append(_showNeighborsMenuItem);
+    viewMenu->Append(_showGridMenuItem);
+    viewMenu->AppendSeparator();
+    viewMenu->Append(_gridFiniteMenuItem);
+    viewMenu->Append(_gridToroidalMenuItem);
     menuBar->Append(viewMenu, "View");
 
-    _gridFinite->Check(_settings.GridType == FINITE);
-    _gridToroidal->Check(_settings.GridType == TOROIDAL);
+    _showGridMenuItem->Check(_settings.ShowGrid);
+    _gridFiniteMenuItem->Check(_settings.GridType == FINITE);
+    _gridToroidalMenuItem->Check(_settings.GridType == TOROIDAL);
     _showNeighborsMenuItem->Check(_settings.ShowNeighbors);
 
     SetMenuBar(menuBar);
@@ -146,6 +155,7 @@ void MainWindow::SingleCellUpdated(int x, int y)
 void MainWindow::OnSizeChanged(wxSizeEvent& event)
 {
     _drawingPanel->SetSize(event.GetSize());
+    Refresh();
     event.Skip();
 }
 
@@ -375,14 +385,24 @@ void MainWindow::OnFileExit(wxCommandEvent& event)
     Close();
 }
 
+/**
+ * @brief Handle the toolbar enter event
+ * @param event The event
+ */
 void MainWindow::OnToolbarEnter(wxCommandEvent& event)
 {
+    // this fixes a bug where the status bar text reverts back
+    // to the text before the mouse entered the toolbar
     if (event.GetInt() == -1)
     {
         UpdateStatusBar();
     }
 }
 
+/**
+ * @brief Handle the finite grid event
+ * @param event The event
+ */
 void MainWindow::OnGridFinite(wxCommandEvent& event)
 {
     _settings.GridType = FINITE;
@@ -390,6 +410,10 @@ void MainWindow::OnGridFinite(wxCommandEvent& event)
     Refresh();
 }
 
+/**
+ * @brief Handle the toroidal grid event
+ * @param event The event
+ */
 void MainWindow::OnGridToroidal(wxCommandEvent& event)
 {
     _settings.GridType = TOROIDAL;
@@ -397,18 +421,30 @@ void MainWindow::OnGridToroidal(wxCommandEvent& event)
     Refresh();
 }
 
+/**
+ * @brief Handle the reset settings event
+ * @param event The event
+ */
 void MainWindow::OnResetSettings(wxCommandEvent& event)
 {
     _settings.ResetSettings();
     _settings.SaveSettings("settings.txt");
-    _gridFinite->Check(true);
+    _gridFiniteMenuItem->Check(true);
     ResizeGrid(_settings.GridSize);
     UpdateNeighborsAndLiving();
     UpdateStatusBar();
     Refresh();
 }
 
-
+/**
+ * @brief Handle the show grid clicked event
+ * @param event The event
+ */
+void MainWindow::OnShowGridClicked(wxCommandEvent& event)
+{
+    _settings.ShowGrid = event.IsChecked();
+    Refresh();
+}
 
 // Helper functions
 
