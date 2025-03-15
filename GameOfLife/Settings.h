@@ -15,6 +15,7 @@ struct Settings
     int RandomFillPercentage = 25;
     GRID_TYPE GridType = FINITE;
     bool ShowGrid = true;
+    bool ThickGrid = false;
 
     void SetLivingColor(const wxColour& color)
     {
@@ -78,6 +79,7 @@ struct Settings
         file.AddLine(wxString::Format(wxT("%i"), RandomFillPercentage));
         file.AddLine(wxString::Format(wxT("%i"), GridType));
         file.AddLine(wxString::Format(wxT("%i"), ShowGrid));
+        file.AddLine(wxString::Format(wxT("%i"), ThickGrid));
 
         file.Write();
         file.Close();
@@ -86,44 +88,73 @@ struct Settings
     bool LoadSettings(const wxString& filename)
     {
         wxTextFile file(filename);
-        if (!file.Exists())
-        {
-            return false;
-        }
-        if (!file.Open())
+        if (!file.Exists() || !file.Open())
         {
             return false;
         }
 
-        GridSize = wxAtoi(file.GetFirstLine());
-        TimerInterval = wxAtoi(file.GetNextLine());
+        // Start with default values from struct initialization
+        wxString line;
 
-        // Load colors
-        unsigned char r, g, b, a;
-        const wxString livingColor = file.GetNextLine();
-        wxSscanf(livingColor, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4
-            ? LivingCellColor = wxColour(r, g, b, a)
-            : LivingCellColor = wxColour(128, 128, 128, 255);
+        // Grid size
+        line = file.GetFirstLine();
+        if (!line.IsEmpty())
+            GridSize = wxAtoi(line);
 
-        const wxString deadColor = file.GetNextLine();
-        wxSscanf(deadColor, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4
-            ? DeadCellColor = wxColour(r, g, b, a)
-            : DeadCellColor = wxColour(255, 255, 255, 255);
+        // Timer interval
+        if (file.Eof()) return true;
 
-        const wxString gridColor = file.GetNextLine();
-        wxSscanf(gridColor, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4
-            ? GridColor = wxColour(r, g, b, a)
-            : GridColor = wxColour(55, 55, 55, 255);
+        line = file.GetNextLine();
+        if (!line.IsEmpty())
+            TimerInterval = wxAtoi(line);
 
-        ShowNeighbors = wxAtoi(file.GetNextLine());
-        RandomFillPercentage = wxAtoi(file.GetNextLine());
-        GridType = static_cast<GRID_TYPE>(wxAtoi(file.GetNextLine()));
-        if (GridType > TOROIDAL)
-        {
-            GridType = FINITE;
+        // Living cell color
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        LivingCellColor = ParseColorOrDefault(line, LivingCellColor);
+
+        // Dead cell color
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        DeadCellColor = ParseColorOrDefault(line, DeadCellColor);
+
+        // Grid color
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        GridColor = ParseColorOrDefault(line, GridColor);
+
+        // Show neighbors
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        if (!line.IsEmpty())
+            ShowNeighbors = wxAtoi(line);
+
+        // Random fill percentage
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        if (!line.IsEmpty())
+            RandomFillPercentage = wxAtoi(line);
+
+        // Grid type
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        if (!line.IsEmpty()) {
+            GridType = static_cast<GRID_TYPE>(wxAtoi(line));
+            if (GridType > TOROIDAL)
+                GridType = FINITE;
         }
-        const auto nextLine = file.GetNextLine();
-        ShowGrid = nextLine.empty() ? true : wxAtoi(nextLine);
+
+        // Show grid
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        if (!line.IsEmpty())
+            ShowGrid = wxAtoi(line);
+
+        // Thick grid
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        if (!line.IsEmpty())
+            ThickGrid = wxAtoi(line);
 
         return true;
     }
@@ -139,5 +170,17 @@ struct Settings
         RandomFillPercentage = 25;
         GridType = FINITE;
         ShowGrid = true;
+    }
+
+    static wxColour ParseColorOrDefault(const wxString& colorStr, const wxColour& defaultColor)
+    {
+        if (colorStr.IsEmpty())
+            return defaultColor;
+
+        unsigned char r, g, b, a;
+        if (wxSscanf(colorStr, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4)
+            return wxColour(r, g, b, a);
+
+        return defaultColor;
     }
 };
