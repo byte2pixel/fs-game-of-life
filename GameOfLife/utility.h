@@ -42,6 +42,12 @@ enum GRID_TYPE : uint8_t
     TOROIDAL
 };
 
+enum GRID_DIMENSIONS : uint8_t
+{
+    MIN_GRID_SIZE = 10,
+    MAX_GRID_SIZE = 100
+};
+
 /**
  * @brief Cell structure
  */

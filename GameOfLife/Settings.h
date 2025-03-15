@@ -102,6 +102,10 @@ struct Settings
         line = file.GetFirstLine();
         if (!line.IsEmpty())
             GridSize = wxAtoi(line);
+        if (GridSize < MIN_GRID_SIZE)
+            GridSize = MIN_GRID_SIZE;
+        else if (GridSize > MAX_GRID_SIZE)
+            GridSize = MAX_GRID_SIZE;
 
         // Timer interval
         if (file.Eof()) return true;

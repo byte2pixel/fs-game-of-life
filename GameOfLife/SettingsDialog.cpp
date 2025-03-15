@@ -22,6 +22,7 @@ SettingsDialog::SettingsDialog(wxWindow* parent, const wxWindowID id, const wxSt
     const auto gridSizer = new wxBoxSizer(wxHORIZONTAL);
     const auto gridLabel = new wxStaticText(this, wxID_ANY, wxT("Grid Size:"));
     _gridSizeCtrl = new wxSpinCtrl(this, wxID_ANY);
+    _gridSizeCtrl->SetRange(MIN_GRID_SIZE, MAX_GRID_SIZE);
     gridSizer->Add(gridLabel, 1, wxALL | wxALIGN_CENTER_VERTICAL, 5);
     gridSizer->Add(_gridSizeCtrl, 1, wxALL | wxALIGN_CENTER_VERTICAL, 5);
     mainSizer->Add(gridSizer, 1, wxALL | wxEXPAND, 5);

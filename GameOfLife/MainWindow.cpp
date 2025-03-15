@@ -344,10 +344,10 @@ void MainWindow::OnFileNew(wxCommandEvent& event)
  */
 void MainWindow::OnFileOpen(wxCommandEvent& event)
 {
-    wxFileDialog* openFileDialog = new wxFileDialog(this, "Open File", "", "", "Cell files (*.cells)|*.cells", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-    if (openFileDialog->ShowModal() == wxID_OK)
+    wxFileDialog openFileDialog(this, "Open File", "", "", "Cell files (*.cells)|*.cells", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (openFileDialog.ShowModal() == wxID_OK)
     {
-        std::string filename = openFileDialog->GetPath().ToStdString();
+        std::string filename = openFileDialog.GetPath().ToStdString();
         Grid newGrid = ReadCellFile(filename);
         _grid = newGrid;
         ResizeGrid(newGrid.size());
@@ -363,10 +363,10 @@ void MainWindow::OnFileOpen(wxCommandEvent& event)
  */
 void MainWindow::OnFileImport(wxCommandEvent& event)
 {
-    wxFileDialog* importFileDialog = new wxFileDialog(this, "Import File", "", "", "Cell files (*.cells)|*.cells", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
-    if (importFileDialog->ShowModal() == wxID_OK)
+    wxFileDialog importFileDialog(this, "Import File", "", "", "Cell files (*.cells)|*.cells", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+    if (importFileDialog.ShowModal() == wxID_OK)
     {
-        std::string filename = importFileDialog->GetPath().ToStdString();
+        std::string filename = importFileDialog.GetPath().ToStdString();
         Grid newGrid = ReadCellFile(filename);
         for (int x = 0; x < newGrid.size(); x++)
         {
@@ -410,10 +410,10 @@ void MainWindow::OnFileSave(wxCommandEvent& event)
  */
 void MainWindow::OnFileSaveAs(wxCommandEvent& event)
 {
-    wxFileDialog* saveFileDialog = new wxFileDialog(this, "Save File", "", "", "Cell files (*.cells)|*.cells", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
-    if (saveFileDialog->ShowModal() == wxID_OK)
+    wxFileDialog saveFileDialog(this, "Save File", "", "", "Cell files (*.cells)|*.cells", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+    if (saveFileDialog.ShowModal() == wxID_OK)
     {
-        _fileSavePath = saveFileDialog->GetPath().ToStdString();
+        _fileSavePath = saveFileDialog.GetPath().ToStdString();
         WriteCellFile(_fileSavePath, _grid);
     }
 }
