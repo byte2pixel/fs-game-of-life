@@ -121,17 +121,44 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
  */
 void DrawingPanel::OnMouseClick(wxMouseEvent& event)
 {
+    // had to update this on click to handle the pixel perfect grid
+    // calculations in the paint event
     int mouseX, mouseY;
     event.GetPosition(&mouseX, &mouseY);
+
     const int size = static_cast<int>(_grid.size());
-    const double width = static_cast<double>(GetSize().GetWidth()) / size;
-    const double height = static_cast<double>(GetSize().GetHeight()) / size;
+    const int totalWidth = GetSize().GetWidth();
+    const int totalHeight = GetSize().GetHeight();
+    const int baseWidth = totalWidth / size;
+    const int baseHeight = totalHeight / size;
+    const int extraWidth = totalWidth % size;
+    const int extraHeight = totalHeight % size;
 
-    const int col = static_cast<int>(mouseX / width);
-    const int row = static_cast<int>(mouseY / height);
+    int col = -1, row = -1;
+    int accumulatedWidth = 0;
 
-    if (col < size && row < size)
-    {
+    for (int i = 0; i < size; i++) {
+        const int cellWidth = baseWidth + (i < extraWidth ? 1 : 0);
+        accumulatedWidth += cellWidth;
+
+        if (mouseX < accumulatedWidth) {
+            col = i;
+            break;
+        }
+    }
+
+    int accumulatedHeight = 0;
+    for (int j = 0; j < size; j++) {
+        const int cellHeight = baseHeight + (j < extraHeight ? 1 : 0);
+        accumulatedHeight += cellHeight;
+
+        if (mouseY < accumulatedHeight) {
+            row = j;
+            break;
+        }
+    }
+
+    if (col >= 0 && col < size && row >= 0 && row < size) {
         _grid[col][row] = !_grid[col][row];
         dynamic_cast<MainWindow*>(GetParent())->SingleCellUpdated(col, row);
     }
