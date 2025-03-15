@@ -124,7 +124,9 @@ static Grid ReadCellFile(const std::string& filename)
         width = std::max(width, static_cast<int>(l.size()));
     }
 
-    Grid grid(width, std::vector<bool>(height, false));
+    const int gridSize = std::max(width, height);
+
+    Grid grid(gridSize, std::vector<bool>(gridSize, false));
 
     // Fill the grid with data from file
     for (int y = 0; y < height; y++)

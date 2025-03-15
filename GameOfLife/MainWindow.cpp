@@ -376,6 +376,10 @@ void MainWindow::OnFileImport(wxCommandEvent& event)
                 {
                     _grid[x][y] = newGrid[x][y];
                 }
+                else
+                {
+                    break;
+                }
             }
         }
         UpdateNeighborsAndLiving();
