@@ -168,6 +168,7 @@ void MainWindow::SingleCellUpdated(int x, int y)
 
 /**
  * @brief Get the number of generations
+ * @returns The number of generations
  */
 int MainWindow::GetGenerations()
 {
@@ -176,6 +177,7 @@ int MainWindow::GetGenerations()
 
 /**
  * @brief Get the number of living cells
+ * @returns The number of living cells
  */
 int MainWindow::GetLivingCells()
 {
