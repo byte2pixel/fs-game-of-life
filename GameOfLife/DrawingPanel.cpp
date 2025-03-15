@@ -41,6 +41,7 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
             : *wxTRANSPARENT_PEN
     );
 
+
     gc->SetFont(wxFontInfo(12), *wxRED);
 
     const int size = static_cast<int>(_grid.size());
@@ -77,6 +78,19 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
                 gc->GetTextExtent(neighborText, &textWidth, &textHeight);
                 gc->DrawText(neighborText, x + (rectWidth - textWidth) / 2, y + (rectHeight - textHeight) / 2);
             }
+        }
+    }
+    if (_settings->ThickGrid)
+    {
+
+        const wxPen thickPen(_settings->GetGridColor(), 2);
+        gc->SetPen(thickPen);
+        for (int i = 0; i <= size; i += 10)
+        {
+            const int x = i * baseWidth + std::min(i, extraWidth);
+            const int y = i * baseHeight + std::min(i, extraHeight);
+            gc->StrokeLine(x, 0, x, totalHeight);
+            gc->StrokeLine(0, y, totalWidth, y);
         }
     }
     delete gc;

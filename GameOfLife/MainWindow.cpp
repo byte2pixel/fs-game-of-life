@@ -29,6 +29,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(MENU_BAR_VIEW_GRID_TOROIDAL, MainWindow::OnGridToroidal)
     EVT_MENU(MENU_BAR_OPTIONS_RESET_SETTINGS, MainWindow::OnResetSettings)
     EVT_MENU(MENU_BAR_VIEW_SHOW_GRID, MainWindow::OnShowGridClicked)
+    EVT_MENU(MENU_BAR_VIEW_THICK_GRID, MainWindow::OnShowThickGridClicked)
     EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
 wxEND_EVENT_TABLE()
 
@@ -101,13 +102,22 @@ void MainWindow::Initialize()
         "Show Grid",
         "Show the grid lines.",
         wxITEM_CHECK);
+    _showThickGridMenuItem = new wxMenuItem(
+        viewMenu,
+        MENU_BAR_VIEW_THICK_GRID,
+        "Thick Grid",
+        "Show the grid lines thicker.",
+        wxITEM_CHECK);
+
     viewMenu->Append(_showNeighborsMenuItem);
     viewMenu->Append(_showGridMenuItem);
+    viewMenu->Append(_showThickGridMenuItem);
     viewMenu->AppendSeparator();
     viewMenu->Append(_gridFiniteMenuItem);
     viewMenu->Append(_gridToroidalMenuItem);
     menuBar->Append(viewMenu, "View");
 
+    _showThickGridMenuItem->Check(_settings.ThickGrid);
     _showGridMenuItem->Check(_settings.ShowGrid);
     _gridFiniteMenuItem->Check(_settings.GridType == FINITE);
     _gridToroidalMenuItem->Check(_settings.GridType == TOROIDAL);
@@ -443,6 +453,16 @@ void MainWindow::OnResetSettings(wxCommandEvent& event)
 void MainWindow::OnShowGridClicked(wxCommandEvent& event)
 {
     _settings.ShowGrid = event.IsChecked();
+    Refresh();
+}
+
+/**
+ * @brief Handle the show thick grid clicked event
+ * @param event The event
+ */
+void MainWindow::OnShowThickGridClicked(wxCommandEvent& event)
+{
+    _settings.ThickGrid = event.IsChecked();
     Refresh();
 }
 
