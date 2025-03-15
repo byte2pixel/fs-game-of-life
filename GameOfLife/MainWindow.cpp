@@ -30,6 +30,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(MENU_BAR_OPTIONS_RESET_SETTINGS, MainWindow::OnResetSettings)
     EVT_MENU(MENU_BAR_VIEW_SHOW_GRID, MainWindow::OnShowGridClicked)
     EVT_MENU(MENU_BAR_VIEW_THICK_GRID, MainWindow::OnShowThickGridClicked)
+    EVT_MENU(MENU_BAR_VIEW_SHOW_HUD, MainWindow::OnShowHudClicked)
     EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
 wxEND_EVENT_TABLE()
 
@@ -108,10 +109,17 @@ void MainWindow::Initialize()
         "Thick Grid",
         "Show the grid lines thicker.",
         wxITEM_CHECK);
+    _showHudMenuItem = new wxMenuItem(
+        viewMenu,
+        MENU_BAR_VIEW_SHOW_HUD,
+        "Show HUD",
+        "Show the HUD.",
+        wxITEM_CHECK);
 
     viewMenu->Append(_showNeighborsMenuItem);
     viewMenu->Append(_showGridMenuItem);
     viewMenu->Append(_showThickGridMenuItem);
+    viewMenu->Append(_showHudMenuItem);
     viewMenu->AppendSeparator();
     viewMenu->Append(_gridFiniteMenuItem);
     viewMenu->Append(_gridToroidalMenuItem);
@@ -439,7 +447,11 @@ void MainWindow::OnResetSettings(wxCommandEvent& event)
 {
     _settings.ResetSettings();
     _settings.SaveSettings("settings.txt");
+    _showNeighborsMenuItem->Check(false);
     _gridFiniteMenuItem->Check(true);
+    _showGridMenuItem->Check(true);
+    _showThickGridMenuItem->Check(false);
+    _showHudMenuItem->Check(false);
     ResizeGrid(_settings.GridSize);
     UpdateNeighborsAndLiving();
     UpdateStatusBar();
@@ -463,6 +475,16 @@ void MainWindow::OnShowGridClicked(wxCommandEvent& event)
 void MainWindow::OnShowThickGridClicked(wxCommandEvent& event)
 {
     _settings.ThickGrid = event.IsChecked();
+    Refresh();
+}
+
+/**
+ * @brief Handle the show hud clicked event
+ * @param event The event
+ */
+void MainWindow::OnShowHudClicked(wxCommandEvent& event)
+{
+    _settings.ShowHud = event.IsChecked();
     Refresh();
 }
 

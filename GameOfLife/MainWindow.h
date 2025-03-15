@@ -25,6 +25,7 @@ private:
     wxMenuItem* _gridToroidalMenuItem;
     wxMenuItem* _showGridMenuItem;
     wxMenuItem* _showThickGridMenuItem;
+    wxMenuItem* _showHudMenuItem;
     DrawingPanel* _drawingPanel = nullptr;
     wxTimer* _timer;
     std::string _fileSavePath;
@@ -51,6 +52,7 @@ private:
     void OnResetSettings(wxCommandEvent &event);
     void OnShowGridClicked(wxCommandEvent &event);
     void OnShowThickGridClicked(wxCommandEvent &event);
+    void OnShowHudClicked(wxCommandEvent &event);
     // Helper functions
     void ResizeGrid(int newSize);
     void NextGeneration();

@@ -16,6 +16,7 @@ struct Settings
     GRID_TYPE GridType = FINITE;
     bool ShowGrid = true;
     bool ThickGrid = false;
+    bool ShowHud = false;
 
     void SetLivingColor(const wxColour& color)
     {
@@ -80,6 +81,7 @@ struct Settings
         file.AddLine(wxString::Format(wxT("%i"), GridType));
         file.AddLine(wxString::Format(wxT("%i"), ShowGrid));
         file.AddLine(wxString::Format(wxT("%i"), ThickGrid));
+        file.AddLine(wxString::Format(wxT("%i"), ShowHud));
 
         file.Write();
         file.Close();
@@ -156,6 +158,12 @@ struct Settings
         if (!line.IsEmpty())
             ThickGrid = wxAtoi(line);
 
+        // Hud
+        if (file.Eof()) return true;
+        line = file.GetNextLine();
+        if (!line.IsEmpty())
+            ShowHud = wxAtoi(line);
+
         return true;
     }
 
@@ -170,6 +178,8 @@ struct Settings
         RandomFillPercentage = 25;
         GridType = FINITE;
         ShowGrid = true;
+        ThickGrid = false;
+        ShowHud = false;
     }
 
     static wxColour ParseColorOrDefault(const wxString& colorStr, const wxColour& defaultColor)
@@ -179,7 +189,7 @@ struct Settings
 
         unsigned char r, g, b, a;
         if (wxSscanf(colorStr, wxT("%hhu %hhu %hhu %hhu"), &r, &g, &b, &a) == 4)
-            return wxColour(r, g, b, a);
+            return {r, g, b, a};
 
         return defaultColor;
     }
