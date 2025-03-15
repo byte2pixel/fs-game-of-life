@@ -32,6 +32,7 @@ wxBEGIN_EVENT_TABLE(MainWindow, wxFrame)
     EVT_MENU(MENU_BAR_VIEW_THICK_GRID, MainWindow::OnShowThickGridClicked)
     EVT_MENU(MENU_BAR_VIEW_SHOW_HUD, MainWindow::OnShowHudClicked)
     EVT_TIMER(TIMER_ID, MainWindow::OnTimerElapsed)
+    EVT_CLOSE(MainWindow::OnClose)
 wxEND_EVENT_TABLE()
 
 MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0, 0), wxSize(500, 500))
@@ -512,6 +513,17 @@ void MainWindow::OnShowHudClicked(wxCommandEvent& event)
     _settings.ShowHud = event.IsChecked();
     Refresh();
 }
+
+/**
+ * @brief Handle the close event
+ * @param event The event
+ */
+void MainWindow::OnClose(wxCloseEvent& event)
+{
+    _timer->Stop();
+    event.Skip();
+}
+
 
 // Helper functions
 

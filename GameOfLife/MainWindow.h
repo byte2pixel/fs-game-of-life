@@ -55,6 +55,7 @@ private:
     void OnShowGridClicked(wxCommandEvent &event);
     void OnShowThickGridClicked(wxCommandEvent &event);
     void OnShowHudClicked(wxCommandEvent &event);
+    void OnClose(wxCloseEvent &event);
     // Helper functions
     void ResizeGrid(int newSize);
     void NextGeneration();
