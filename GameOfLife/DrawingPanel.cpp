@@ -82,7 +82,6 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
     }
     if (_settings->ThickGrid)
     {
-
         const wxPen thickPen(_settings->GetGridColor(), 2);
         gc->SetPen(thickPen);
         for (int i = 0; i <= size; i += 10)
@@ -92,6 +91,24 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
             gc->StrokeLine(x, 0, x, totalHeight);
             gc->StrokeLine(0, y, totalWidth, y);
         }
+    }
+
+    if (_settings->ShowHud)
+    {
+        const auto mainWindow = dynamic_cast<MainWindow*>(GetParent());
+
+        gc->SetFont(wxFontInfo(16), *wxRED);
+        const wxString hudText = wxString::Format(
+            "Generations: %d\nLiving Cells: %d\nGrid Type: %s\nGrid Size: %d x %d",
+            mainWindow->GetGenerations(),
+            mainWindow->GetLivingCells(),
+            _settings->GridType ? "Toroidal" : "Finite",
+            size,
+            size
+            );
+        double textWidth, textHeight;
+        gc->GetTextExtent(hudText, &textWidth, &textHeight);
+        gc->DrawText(hudText, 10, totalHeight - textHeight - 10);
     }
     delete gc;
 }

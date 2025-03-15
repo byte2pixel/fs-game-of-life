@@ -130,6 +130,7 @@ void MainWindow::Initialize()
     _gridFiniteMenuItem->Check(_settings.GridType == FINITE);
     _gridToroidalMenuItem->Check(_settings.GridType == TOROIDAL);
     _showNeighborsMenuItem->Check(_settings.ShowNeighbors);
+    _showHudMenuItem->Check(_settings.ShowHud);
 
     SetMenuBar(menuBar);
 
@@ -163,6 +164,23 @@ void MainWindow::SingleCellUpdated(int x, int y)
     UpdateNeighborsAndLiving();
     Refresh();
 }
+
+/**
+ * @brief Get the number of generations
+ */
+int MainWindow::GetGenerations()
+{
+    return _generations;
+}
+
+/**
+ * @brief Get the number of living cells
+ */
+int MainWindow::GetLivingCells()
+{
+    return _livingCells;
+}
+
 
 // Event handlers
 
@@ -201,6 +219,7 @@ void MainWindow::OnPauseClicked(wxCommandEvent& event)
  */
 void MainWindow::OnNextClicked(wxCommandEvent& event)
 {
+    _timer->Stop();
     NextGeneration();
 }
 
@@ -210,6 +229,8 @@ void MainWindow::OnNextClicked(wxCommandEvent& event)
  */
 void MainWindow::OnClearClicked(wxCommandEvent& event)
 {
+    _timer->Stop();
+
     _generations = 0;
     _livingCells = 0;
 

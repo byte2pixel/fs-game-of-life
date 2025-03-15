@@ -12,6 +12,8 @@ public:
     // TODO:  should really follow rule of 5
     void Initialize();
     void SingleCellUpdated(int x, int y);
+    int GetGenerations();
+    int GetLivingCells();
 private:
     Grid _grid;
     Neighbors _neighbors;
