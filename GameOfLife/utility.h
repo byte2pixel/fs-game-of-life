@@ -3,9 +3,6 @@
 #include <fstream>
 #include <random>
 
-typedef std::vector<std::vector<bool>> Grid;
-typedef std::vector<std::vector<int>> Neighbors;
-
 enum : uint16_t
 {
     TOOLBAR_ID = 10000,
@@ -54,8 +51,10 @@ enum GRID_DIMENSIONS : uint8_t
 struct Cell
 {
     bool IsAlive = false;
-    int AliveNeighbors = 0;
+    int LivingNeighbors = 0;
 };
+
+typedef std::vector<std::vector<Cell>> GameBoard;
 
 /**
  * @brief Memory leak detector
@@ -101,7 +100,7 @@ static int RandomNumberGenerator(const int range1 = 1, const int range2 = 100)
  * @param filename The filename
  * @return The grid
  */
-static Grid ReadCellFile(const std::string& filename)
+static GameBoard ReadCellFile(const std::string& filename)
 {
     std::vector<std::string> lines;
     std::ifstream file(filename);
@@ -132,42 +131,42 @@ static Grid ReadCellFile(const std::string& filename)
 
     const int gridSize = std::max(width, height);
 
-    Grid grid(gridSize, std::vector<bool>(gridSize, false));
+    GameBoard gameBoard(gridSize, std::vector<Cell>(gridSize, { false, 0 }));
 
     // Fill the grid with data from file
     for (int y = 0; y < height; y++)
     {
         for (int x = 0; x < std::min(width, static_cast<int>(lines[y].size())); x++)
         {
-            grid[x][y] = (lines[y][x] == '*' || lines[y][x] == 'O');
+            gameBoard[x][y].IsAlive = (lines[y][x] == '*' || lines[y][x] == 'O');
         }
     }
 
-    return grid;
+    return gameBoard;
 }
 
 /**
  * @brief Write the plain text cell file
  * @param filename The filename
- * @param grid The grid to write
+ * @param gameBoard The grid to write
  */
-static void WriteCellFile(const std::string& filename, const Grid& grid)
+static void WriteCellFile(const std::string& filename, const GameBoard& gameBoard)
 {
     std::ofstream file(filename);
     if (!file.is_open())
         return;
 
-    const int width = static_cast<int>(grid.size());
-    const int height = width > 0 ? static_cast<int>(grid[0].size()) : 0;
+    const int width = static_cast<int>(gameBoard.size());
+    const int height = width > 0 ? static_cast<int>(gameBoard[0].size()) : 0;
 
-    file << "!This grid is " << width << " by " << height << '\n';
+    file << "!This gameBoard is " << width << " by " << height << '\n';
 
     // Write each row
     for (int y = 0; y < height; y++)
     {
         for (int x = 0; x < width; x++)
         {
-            file << (grid[x][y] ? '*' : '.');
+            file << (gameBoard[x][y].IsAlive ? '*' : '.');
         }
         file << '\n';
     }

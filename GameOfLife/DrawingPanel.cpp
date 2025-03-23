@@ -11,8 +11,8 @@ wxBEGIN_EVENT_TABLE(DrawingPanel, wxPanel)
     EVT_LEFT_UP(DrawingPanel::OnMouseClick)
 wxEND_EVENT_TABLE()
 
-DrawingPanel::DrawingPanel(wxFrame* frame, Grid& grid, Neighbors& neighbors, Settings* settings) :
-    wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _grid(grid), _neighbors(neighbors), _settings(settings)
+DrawingPanel::DrawingPanel(wxFrame* frame, GameBoard& gameBoard, Settings* settings) :
+    wxPanel(frame, wxID_ANY, wxDefaultPosition, wxDefaultSize), _gameBoard(gameBoard), _settings(settings)
 {
     this->wxWindowBase::SetBackgroundStyle(wxBG_STYLE_PAINT);
 }
@@ -44,7 +44,7 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
 
     gc->SetFont(wxFontInfo(12), *wxRED);
 
-    const int size = static_cast<int>(_grid.size());
+    const int size = static_cast<int>(_gameBoard.size());
     const int totalWidth = GetSize().GetWidth();
     const int totalHeight = GetSize().GetHeight();
     const int baseWidth = totalWidth / size;
@@ -62,7 +62,7 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
             const int rectWidth = baseWidth + (i < extraWidth ? 1 : 0);
             const int rectHeight = baseHeight + (j < extraHeight ? 1 : 0);
 
-            if (_grid[i][j])
+            if (_gameBoard[i][j].IsAlive)
             {
                 gc->SetBrush(_settings->GetLivingColor());
             }
@@ -71,9 +71,9 @@ void DrawingPanel::OnCustomPaint(wxPaintEvent& event)
                 gc->SetBrush(_settings->GetDeadColor());
             }
             gc->DrawRectangle(x, y, rectWidth, rectHeight);
-            if (_settings->ShowNeighbors && _neighbors[i][j] > 0)
+            if (_settings->ShowNeighbors && _gameBoard[i][j].LivingNeighbors > 0)
             {
-                const wxString neighborText = wxString::Format("%d", _neighbors[i][j]);
+                const wxString neighborText = wxString::Format("%d", _gameBoard[i][j].LivingNeighbors);
                 double textWidth, textHeight;
                 gc->GetTextExtent(neighborText, &textWidth, &textHeight);
                 gc->DrawText(neighborText, x + (rectWidth - textWidth) / 2, y + (rectHeight - textHeight) / 2);
@@ -126,7 +126,7 @@ void DrawingPanel::OnMouseClick(wxMouseEvent& event)
     int mouseX, mouseY;
     event.GetPosition(&mouseX, &mouseY);
 
-    const int size = static_cast<int>(_grid.size());
+    const int size = static_cast<int>(_gameBoard.size());
     const int totalWidth = GetSize().GetWidth();
     const int totalHeight = GetSize().GetHeight();
     const int baseWidth = totalWidth / size;
@@ -159,7 +159,7 @@ void DrawingPanel::OnMouseClick(wxMouseEvent& event)
     }
 
     if (col >= 0 && col < size && row >= 0 && row < size) {
-        _grid[col][row] = !_grid[col][row];
+        _gameBoard[col][row].IsAlive = !_gameBoard[col][row].IsAlive;
         dynamic_cast<MainWindow*>(GetParent())->SingleCellUpdated(col, row);
     }
 }

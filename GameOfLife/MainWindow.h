@@ -15,8 +15,7 @@ public:
     int GetGenerations();
     int GetLivingCells();
 private:
-    Grid _grid;
-    Neighbors _neighbors;
+    GameBoard _gameBoard;
     Settings _settings;
     int _generations = 0;
     int _livingCells = 0;

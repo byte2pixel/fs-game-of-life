@@ -7,12 +7,11 @@
 class DrawingPanel : public wxPanel
 {
 public:
-    explicit DrawingPanel(wxFrame *frame, Grid& grid, Neighbors& neighbors, Settings* settings);
+    explicit DrawingPanel(wxFrame *frame, GameBoard& gameBoard, Settings* settings);
     ~DrawingPanel() override;
     // TODO:  should really follow rule of 5
 private:
-    Grid& _grid;
-    Neighbors& _neighbors;
+    GameBoard& _gameBoard;
     Settings* _settings;
     void OnCustomPaint(wxPaintEvent &event);
     void OnMouseClick(wxMouseEvent &event);

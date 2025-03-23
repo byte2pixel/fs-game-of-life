@@ -41,7 +41,7 @@ MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0,
     {
         _settings.SaveSettings("settings.txt");
     }
-    _drawingPanel = new DrawingPanel(this, _grid, _neighbors, &_settings);
+    _drawingPanel = new DrawingPanel(this, _gameBoard, &_settings);
     _timer = new wxTimer(this, TIMER_ID);
 }
 
@@ -160,7 +160,7 @@ void MainWindow::Initialize()
  */
 void MainWindow::SingleCellUpdated(int x, int y)
 {
-    _livingCells += _grid[x][y] ? 1 : -1;
+    _livingCells += _gameBoard[x][y].IsAlive ? 1 : -1;
     UpdateStatusBar();
     UpdateNeighborsAndLiving();
     Refresh();
@@ -237,12 +237,12 @@ void MainWindow::OnClearClicked(wxCommandEvent& event)
     _generations = 0;
     _livingCells = 0;
 
-    for (int x = 0; x < _grid.size(); x++)
+    for (int x = 0; x < _gameBoard.size(); x++)
     {
-        for (int y = 0; y < _grid.size(); y++)
+        for (int y = 0; y < _gameBoard.size(); y++)
         {
-            _grid[x][y] = false;
-            _neighbors[x][y] = 0;
+            _gameBoard[x][y].IsAlive = false;
+            _gameBoard[x][y].LivingNeighbors = 0;
         }
     }
 
@@ -296,7 +296,7 @@ void MainWindow::OnRandomClicked(wxCommandEvent& event)
         for (int y = 0; y < _settings.GridSize; y++)
         {
             bool isLiving = RandomNumberGenerator() <= _settings.RandomFillPercentage;
-            _grid[x][y] = isLiving;
+            _gameBoard[x][y].IsAlive = isLiving;
             _livingCells += isLiving;
         }
     }
@@ -322,7 +322,7 @@ void MainWindow::OnRandomSeedClicked(wxCommandEvent& event)
         {
             const unsigned int cellIndex = x + (y * _settings.GridSize);
             bool isLiving = distribution(generator) == 1;
-            _grid[x][y] = isLiving;
+            _gameBoard[x][y].IsAlive = isLiving;
             _livingCells += isLiving;
         }
     }
@@ -351,9 +351,9 @@ void MainWindow::OnFileOpen(wxCommandEvent& event)
     if (openFileDialog.ShowModal() == wxID_OK)
     {
         std::string filename = openFileDialog.GetPath().ToStdString();
-        Grid newGrid = ReadCellFile(filename);
-        _grid = newGrid;
-        ResizeGrid(newGrid.size());
+        GameBoard newGameBoard = ReadCellFile(filename);
+        _gameBoard = newGameBoard;
+        ResizeGrid(newGameBoard.size());
         UpdateNeighborsAndLiving();
         UpdateStatusBar();
         Refresh();
@@ -370,14 +370,14 @@ void MainWindow::OnFileImport(wxCommandEvent& event)
     if (importFileDialog.ShowModal() == wxID_OK)
     {
         std::string filename = importFileDialog.GetPath().ToStdString();
-        Grid newGrid = ReadCellFile(filename);
-        for (int x = 0; x < newGrid.size(); x++)
+        GameBoard newGameBoard = ReadCellFile(filename);
+        for (int x = 0; x < newGameBoard.size(); x++)
         {
-            for (int y = 0; y < newGrid.size(); y++)
+            for (int y = 0; y < newGameBoard.size(); y++)
             {
-                if (x < _grid.size() && y < _grid.size())
+                if (x < _gameBoard.size() && y < _gameBoard.size())
                 {
-                    _grid[x][y] = newGrid[x][y];
+                    _gameBoard[x][y] = newGameBoard[x][y];
                 }
                 else
                 {
@@ -403,7 +403,7 @@ void MainWindow::OnFileSave(wxCommandEvent& event)
     }
     else
     {
-        WriteCellFile(_fileSavePath, _grid);
+        WriteCellFile(_fileSavePath, _gameBoard);
     }
 }
 
@@ -417,7 +417,7 @@ void MainWindow::OnFileSaveAs(wxCommandEvent& event)
     if (saveFileDialog.ShowModal() == wxID_OK)
     {
         _fileSavePath = saveFileDialog.GetPath().ToStdString();
-        WriteCellFile(_fileSavePath, _grid);
+        WriteCellFile(_fileSavePath, _gameBoard);
     }
 }
 
@@ -534,12 +534,10 @@ void MainWindow::OnClose(wxCloseEvent& event)
  */
 void MainWindow::ResizeGrid(int newSize)
 {
-    _neighbors.resize(newSize);
-    _grid.resize(newSize);
+    _gameBoard.resize(newSize);
     for (int x = 0; x < newSize; x++)
     {
-        _neighbors[x].resize(newSize);
-        _grid[x].resize(newSize, false);
+        _gameBoard[x].resize(newSize, { false, 0 });
     }
 }
 
@@ -548,18 +546,18 @@ void MainWindow::ResizeGrid(int newSize)
  */
 void MainWindow::NextGeneration()
 {
-    Grid sandbox = _grid;
-    int size = _grid.size();
+    GameBoard sandbox = _gameBoard;
+    int size = _gameBoard.size();
     for (int x = 0; x < size; x++)
     {
         for (int y = 0; y < size; y++)
         {
             const int livingNeighbors = GetLivingNeighbors(x, y);
-            if (_grid[x][y])
+            if (_gameBoard[x][y].IsAlive)
             {
                 if (livingNeighbors < 2 || livingNeighbors > 3)
                 {
-                    sandbox[x][y] = false;
+                    sandbox[x][y].IsAlive = false;
                     continue;
                 }
             }
@@ -567,12 +565,12 @@ void MainWindow::NextGeneration()
             {
                 if (livingNeighbors == 3)
                 {
-                    sandbox[x][y] = true;
+                    sandbox[x][y].IsAlive = true;
                 }
             }
         }
     }
-    _grid.swap(sandbox);
+    _gameBoard.swap(sandbox);
     _generations++;
     UpdateNeighborsAndLiving();
     UpdateStatusBar();
@@ -585,12 +583,12 @@ void MainWindow::NextGeneration()
 void MainWindow::UpdateNeighborsAndLiving()
 {
     _livingCells = 0;
-    for (int x = 0; x < _grid.size(); x++)
+    for (int x = 0; x < _gameBoard.size(); x++)
     {
-        for (int y = 0; y < _grid.size(); y++)
+        for (int y = 0; y < _gameBoard.size(); y++)
         {
-            _neighbors[x][y] = GetLivingNeighbors(x, y);
-            if (_grid[x][y])
+            _gameBoard[x][y].LivingNeighbors = GetLivingNeighbors(x, y);
+            if (_gameBoard[x][y].IsAlive)
             {
                 _livingCells++;
             }
@@ -631,7 +629,7 @@ int MainWindow::GetLivingNeighbors(const int x, const int y)
 
             if (_settings.GridType == FINITE)
             {
-                if (col < 0 || col >= _grid.size() || row < 0 || row >= _grid.size())
+                if (col < 0 || col >= _gameBoard.size() || row < 0 || row >= _gameBoard.size())
                 {
                     continue; // ignore out of bounds
                 }
@@ -639,11 +637,11 @@ int MainWindow::GetLivingNeighbors(const int x, const int y)
             else
             {
                 // adjust for toroidal grid
-                col = (col + _grid.size()) % _grid.size();
-                row = (row + _grid.size()) % _grid.size();
+                col = (col + _gameBoard.size()) % _gameBoard.size();
+                row = (row + _gameBoard.size()) % _gameBoard.size();
             }
 
-            if (_grid[col][row])
+            if (_gameBoard[col][row].IsAlive)
             {
                 livingNeighbors++; // count me I am alive!
             }
