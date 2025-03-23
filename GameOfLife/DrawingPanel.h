@@ -4,12 +4,17 @@
 #include "Settings.h"
 #include "utility.h"
 
-class DrawingPanel : public wxPanel
+class DrawingPanel final : public wxPanel
 {
 public:
     explicit DrawingPanel(wxFrame *frame, GameBoard& gameBoard, Settings* settings);
     ~DrawingPanel() override;
-    // TODO:  should really follow rule of 5
+
+    DrawingPanel(const DrawingPanel&) = delete;
+    DrawingPanel& operator=(const DrawingPanel&) = delete;
+    DrawingPanel(DrawingPanel&&) = delete;
+    DrawingPanel& operator=(DrawingPanel&&) = delete;
+
 private:
     GameBoard& _gameBoard;
     Settings* _settings;

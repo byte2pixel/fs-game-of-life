@@ -4,12 +4,17 @@
 #include "Settings.h"
 #include "utility.h"
 
-class MainWindow: public wxFrame
+class MainWindow final : public wxFrame
 {
 public:
     MainWindow();
     ~MainWindow() override;
-    // TODO:  should really follow rule of 5
+
+    MainWindow(const MainWindow&) = delete;
+    MainWindow& operator=(const MainWindow&) = delete;
+    MainWindow(MainWindow&&) = delete;
+    MainWindow& operator=(MainWindow&&) = delete;
+
     void Initialize();
     void SingleCellUpdated(int x, int y);
     int GetGenerations();
@@ -27,8 +32,8 @@ private:
     wxMenuItem* _showGridMenuItem;
     wxMenuItem* _showThickGridMenuItem;
     wxMenuItem* _showHudMenuItem;
-    DrawingPanel* _drawingPanel = nullptr;
-    wxTimer* _timer;
+    std::unique_ptr<DrawingPanel> _drawingPanel;
+    std::unique_ptr<wxTimer> _timer;
     std::string _fileSavePath;
     // Event handlers
     void OnSizeChanged(wxSizeEvent &event);

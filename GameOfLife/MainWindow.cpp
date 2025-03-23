@@ -41,15 +41,13 @@ MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0,
     {
         _settings.SaveSettings("settings.txt");
     }
-    _drawingPanel = new DrawingPanel(this, _gameBoard, &_settings);
-    _timer = new wxTimer(this, TIMER_ID);
+    _drawingPanel = std::make_unique<DrawingPanel>(this, _gameBoard, &_settings);
+    _timer = std::make_unique<wxTimer>(this, TIMER_ID);
 }
 
 MainWindow::~MainWindow()
 {
     _settings.SaveSettings("settings.txt");
-    delete _drawingPanel;
-    delete _timer;
 }
 
 /**
