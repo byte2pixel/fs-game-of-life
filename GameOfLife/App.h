@@ -10,5 +10,11 @@ private:
 public:
     App();
     ~App() override;
+
+    App(const App&) = delete;
+    App& operator=(const App&) = delete;
+    App(App&&) = delete;
+    App& operator=(App&&) = delete;
+
     bool OnInit() override;
 };

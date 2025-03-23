@@ -45,10 +45,7 @@ MainWindow::MainWindow() : wxFrame(nullptr, wxID_ANY, "Game of Life", wxPoint(0,
     _timer = std::make_unique<wxTimer>(this, TIMER_ID);
 }
 
-MainWindow::~MainWindow()
-{
-    _settings.SaveSettings("settings.txt");
-}
+MainWindow::~MainWindow() = default;
 
 /**
  * @brief Initialize the main window and its components
@@ -521,6 +518,7 @@ void MainWindow::OnShowHudClicked(wxCommandEvent& event)
 void MainWindow::OnClose(wxCloseEvent& event)
 {
     _timer->Stop();
+    _settings.SaveSettings("settings.txt");
     event.Skip();
 }
 
